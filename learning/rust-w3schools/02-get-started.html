@@ -91,7 +91,7 @@ edition = "2024"
 <p>Move into the project folder and run it:</p>
 <pre><code>cd hello
 cargo run</code></pre>
-<pre class="output">   Compiling hello v0.1.0 (/workspace/rust-w3schools/hello)
+<pre class="output">   Compiling hello v0.1.0 (/workspace/learning/rust-w3schools/hello)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
      Running `target/debug/hello`
 Hello, world!</pre>
@@ -160,18 +160,18 @@ Hello, world!</pre>
 <pre><code>docker compose up -d</code></pre>
 
 <p><strong>2. Create a scratch project</strong> next to the lessons:</p>
-<pre><code>docker compose exec -w /workspace/rust-w3schools app cargo new hello</code></pre>
+<pre><code>docker compose exec -w /workspace/learning/rust-w3schools app cargo new hello</code></pre>
 <pre class="output">    Creating binary (application) `hello` package
 note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</pre>
 
 <p>
-  <strong>3. Edit</strong> <code>rust-w3schools/hello/src/main.rs</code> in your editor on the Mac — paste in any
+  <strong>3. Edit</strong> <code>learning/rust-w3schools/hello/src/main.rs</code> in your editor on the Mac — paste in any
   example from a lesson.
 </p>
 
 <p><strong>4. Run it</strong> inside the container:</p>
-<pre><code>docker compose exec -w /workspace/rust-w3schools/hello app cargo run</code></pre>
-<pre class="output">   Compiling hello v0.1.0 (/workspace/rust-w3schools/hello)
+<pre><code>docker compose exec -w /workspace/learning/rust-w3schools/hello app cargo run</code></pre>
+<pre class="output">   Compiling hello v0.1.0 (/workspace/learning/rust-w3schools/hello)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
      Running `target/debug/hello`
 Hello, world!</pre>
@@ -181,10 +181,10 @@ Hello, world!</pre>
   If you run many commands in a row, open a shell in the container once and type <code>cargo run</code> directly
   (leave with <code>exit</code>):
 </p>
-<pre><code>docker compose exec -w /workspace/rust-w3schools/hello app bash</code></pre>
+<pre><code>docker compose exec -w /workspace/learning/rust-w3schools/hello app bash</code></pre>
 
 <p><strong>5. Clean up</strong> when you are done, so the lessons folder only contains lesson pages:</p>
-<pre><code>rm -rf rust-w3schools/hello</code></pre>
+<pre><code>rm -rf learning/rust-w3schools/hello</code></pre>
 
 <section class="exercise">
   <h2>Exercise</h2>
@@ -194,16 +194,16 @@ Hello, world!</pre>
   </p>
   <details>
     <summary>Show solution</summary>
-<pre><code>docker compose exec -w /workspace/rust-w3schools app cargo new greet</code></pre>
-<p>Edit <code>rust-w3schools/greet/src/main.rs</code>:</p>
+<pre><code>docker compose exec -w /workspace/learning/rust-w3schools app cargo new greet</code></pre>
+<p>Edit <code>learning/rust-w3schools/greet/src/main.rs</code>:</p>
 <pre><code class="rust">fn main() {
     println!("Xin chào from Docker!");
     println!("Today: Rust Get Started");
 }</code></pre>
 <pre class="output">Xin chào from Docker!
 Today: Rust Get Started</pre>
-<pre><code>docker compose exec -w /workspace/rust-w3schools/greet app cargo run
-rm -rf rust-w3schools/greet</code></pre>
+<pre><code>docker compose exec -w /workspace/learning/rust-w3schools/greet app cargo run
+rm -rf learning/rust-w3schools/greet</code></pre>
   </details>
 </section>
 </main>
