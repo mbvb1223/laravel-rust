@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18. Rust Strings · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="strings">
+<main>
+<h1>Rust Strings</h1>
+<p class="lead">The two string types, <code>&amp;str</code> and <code>String</code>, and how to create, change, join, and measure text.</p>
+
+<h2>Two kinds of strings</h2>
+<p>Rust has two main string types. You will use both all the time:</p>
+<table>
+  <tr><th></th><th><code>&amp;str</code> (string slice)</th><th><code>String</code></th></tr>
+  <tr><td>What it is</td><td>A read-only <em>view</em> of some text</td><td>Text that the variable <em>owns</em></td></tr>
+  <tr><td>Can grow or change?</td><td>No</td><td>Yes (if declared <code>mut</code>)</td></tr>
+  <tr><td>Where the text lives</td><td>Somewhere else (for literals: inside the program itself)</td><td>On the heap, managed by the <code>String</code></td></tr>
+  <tr><td>Typical use</td><td>String literals, function parameters</td><td>Text you build or change at run time</td></tr>
+</table>
+<p>Every string literal in double quotes, like <code>"Da Nang"</code>, is a <code>&amp;str</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let city: &amp;str = "Da Nang";
+    let mut country: String = String::from("Viet");
+    country.push_str(" Nam");
+    println!("{}, {}", city, country);
+}</code></pre>
+<pre class="output">Da Nang, Viet Nam</pre>
+
+<h2>Creating a String</h2>
+<p>There are several ways to make a <code>String</code>. The first two do exactly the same thing — pick whichever reads better:</p>
+
+<pre><code class="rust">fn main() {
+    let a = "Hello".to_string();
+    let b = String::from("Hello");
+    let c = String::new();
+    println!("a = {}, b = {}, c = '{}'", a, b, c);
+    println!("Is c empty? {}", c.is_empty());
+}</code></pre>
+<pre class="output">a = Hello, b = Hello, c = ''
+Is c empty? true</pre>
+
+<h2>Changing a String</h2>
+<p>A <code>String</code> declared with <code>mut</code> can grow. <code>push_str()</code> appends text; <code>push()</code> appends a single character:</p>
+
+<pre><code class="rust">fn main() {
+    let mut message = String::from("Rust");
+    message.push_str(" is");
+    message.push_str(" fun");
+    message.push('!');
+    println!("{}", message);
+}</code></pre>
+<pre class="output">Rust is fun!</pre>
+
+<div class="note">
+  <strong>Double vs single quotes</strong>
+  <code>"..."</code> is a string (<code>&amp;str</code>), <code>'...'</code> is one <code>char</code>. So it is
+  <code>push_str("!")</code> but <code>push('!')</code>. Mixing them up is a compile error.
+</div>
+
+<h2>Joining strings</h2>
+<p>The easiest and most flexible way is the <code>format!</code> macro. It works like <code>println!</code>, but returns the text as a new <code>String</code> instead of printing it:</p>
+
+<pre><code class="rust">fn main() {
+    let first = String::from("Khien");
+    let last = String::from("Pham");
+    let full = format!("{} {}", first, last);
+    println!("{}", full);
+    println!("first is still usable: {}", first);
+}</code></pre>
+<pre class="output">Khien Pham
+first is still usable: Khien</pre>
+
+<p>You can also use <code>+</code>. The left side must be a <code>String</code>, and everything added to it must be a <code>&amp;str</code> — that is why <code>world</code> is written <code>&amp;world</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let hello = String::from("Hello");
+    let world = String::from("World");
+    let text = hello + ", " + &amp;world + "!";
+    println!("{}", text);
+}</code></pre>
+<pre class="output">Hello, World!</pre>
+
+<div class="warn">
+  <strong><code>+</code> uses up the left side</strong>
+  After <code>hello + ...</code>, the variable <code>hello</code> can no longer be used — its text was handed over to
+  build <code>text</code>. You will learn why in <a href="19-ownership.html">Ownership</a>. If you need the original
+  strings afterwards, use <code>format!</code>.
+</div>
+
+<h2>Length: bytes, not characters</h2>
+<p>
+  <code>.len()</code> returns the length in <strong>bytes</strong>. Rust strings are always UTF-8, where English letters
+  take 1 byte but letters like <code>à</code> or <code>ệ</code> take 2–3 bytes. To count characters, use
+  <code>.chars().count()</code>:
+</p>
+
+<pre><code class="rust">fn main() {
+    let name = "John";
+    let greeting = "Xin chào";
+    println!("{}: {} bytes, {} chars", name, name.len(), name.chars().count());
+    println!("{}: {} bytes, {} chars", greeting, greeting.len(), greeting.chars().count());
+}</code></pre>
+<pre class="output">John: 4 bytes, 4 chars
+Xin chào: 9 bytes, 8 chars</pre>
+
+<h2>Looping over characters</h2>
+<p><code>.chars()</code> gives you the characters one at a time, so you can use it in a <a href="15-for-loops.html"><code>for</code> loop</a>:</p>
+
+<pre><code class="rust">fn main() {
+    let word = "phở";
+    for c in word.chars() {
+        println!("{}", c);
+    }
+}</code></pre>
+<pre class="output">p
+h
+ở</pre>
+
+<h2>No indexing with <code>[ ]</code></h2>
+<p>Because one character can be several bytes, Rust does not let you grab "the character at position 0" with an index:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let city = String::from("Hanoi");
+    println!("{}", city[0]);
+}</code></pre>
+
+<pre><code>error[E0277]: the type `str` cannot be indexed by `{integer}`
+3 |     println!("{}", city[0]);
+  |                         ^ string indices are ranges of `usize`
+  = note: you can use `.chars().nth()` or `.bytes().nth()`</code></pre>
+
+<p>Use <code>.chars()</code> when you need to look at individual characters.</p>
+
+<h2>Other useful methods</h2>
+
+<pre><code class="rust">fn main() {
+    let input = "  Hello, Rust  ";
+    let clean = input.trim();
+    println!("[{}]", clean);
+    println!("{}", clean.to_uppercase());
+    println!("{}", clean.to_lowercase());
+    println!("{}", clean.contains("Rust"));
+    println!("{}", clean.starts_with("Hell"));
+    println!("{}", clean.replace("Rust", "PHP"));
+}</code></pre>
+<pre class="output">[Hello, Rust]
+HELLO, RUST
+hello, rust
+true
+true
+Hello, PHP</pre>
+
+<p>Methods like <code>to_uppercase()</code> and <code>replace()</code> do not change the original — they return a new <code>String</code>.</p>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP strings are plain byte strings, so <code>strlen()</code> counts bytes and you need <code>mb_*</code> functions for characters:
+  <pre><code class="php">&lt;?php
+$s = "chào";
+echo strlen($s);     // 5 (bytes)
+echo mb_strlen($s);  // 4 (characters)
+echo $s[0];          // "c" — one byte</code></pre>
+  <table>
+    <tr><th>PHP</th><th>Rust</th></tr>
+    <tr><td><code>strlen($s)</code> / <code>mb_strlen($s)</code></td><td><code>s.len()</code> / <code>s.chars().count()</code></td></tr>
+    <tr><td><code>$a . " " . $b</code> or <code>sprintf("%s %s", $a, $b)</code></td><td><code>format!("{} {}", a, b)</code></td></tr>
+    <tr><td><code>$s .= "!"</code></td><td><code>s.push_str("!")</code></td></tr>
+    <tr><td><code>trim</code>, <code>strtoupper</code>, <code>str_contains</code>, <code>str_replace</code></td><td><code>trim</code>, <code>to_uppercase</code>, <code>contains</code>, <code>replace</code></td></tr>
+  </table>
+</div>
+
+<div class="note">
+  <strong>Which one should I use?</strong>
+  Store text you build or own in a <code>String</code>. Take text as a function parameter with <code>&amp;str</code>
+  (like <code>greet(name: &amp;str)</code> in <a href="16-functions.html">Functions</a>) — it accepts literals and, as you
+  will see in <a href="20-borrowing.html">Borrowing</a>, <code>String</code>s too.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> Start from <code>String::new()</code> and build <code>milk, eggs, bread</code> using <code>push_str</code>. Print the list and its length.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut list = String::new();
+    list.push_str("milk");
+    list.push_str(", eggs");
+    list.push_str(", bread");
+    println!("{} ({} bytes)", list, list.len());
+}</code></pre>
+<pre class="output">milk, eggs, bread (17 bytes)</pre>
+  </details>
+
+  <p><strong>2.</strong> Write <code>fn describe(word: &amp;str)</code> that prints the word, its length in bytes, and its number of characters. Call it with <code>"Huế"</code> and <code>"Đà Lạt"</code>.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn describe(word: &amp;str) {
+    println!("{}: {} bytes, {} chars", word, word.len(), word.chars().count());
+}
+
+fn main() {
+    describe("Huế");
+    describe("Đà Lạt");
+}</code></pre>
+<pre class="output">Huế: 5 bytes, 3 chars
+Đà Lạt: 10 bytes, 6 chars</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
