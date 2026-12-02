@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>20. Rust Borrowing · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="borrowing">
+<main>
+<h1>Rust Borrowing</h1>
+<p class="lead">Use a value without taking ownership of it, with <code>&amp;</code> references to read and <code>&amp;mut</code> references to change.</p>
+
+<h2>What is a reference?</h2>
+<p>
+  In <a href="19-ownership.html">Ownership</a> you saw that passing a <code>String</code> around moves it. Often you
+  only want to <em>use</em> a value for a moment. For that you <strong>borrow</strong> it by creating a
+  <strong>reference</strong> with <code>&amp;</code>:
+</p>
+
+<pre><code class="rust">fn main() {
+    let a = String::from("Hello");
+    let b = &amp;a;
+    println!("a = {}", a);
+    println!("b = {}", b);
+}</code></pre>
+<pre class="output">a = Hello
+b = Hello</pre>
+
+<p>
+  <code>b</code> points to <code>a</code>'s value, but <code>a</code> is still the owner. Nothing was moved or copied, so
+  both names work. Think of it like lending a book: the friend can read it, but it is still yours, and they must give
+  it back.
+</p>
+
+<h2>Borrowing in functions</h2>
+<p>This is where references really pay off. A function that takes <code>&amp;String</code> borrows the string instead of taking it:</p>
+
+<pre><code class="rust">fn count_chars(text: &amp;String) -&gt; usize {
+    text.chars().count()
+}
+
+fn main() {
+    let city = String::from("Hà Nội");
+    let n = count_chars(&amp;city);
+    println!("{} has {} characters", city, n);
+}</code></pre>
+<pre class="output">Hà Nội has 6 characters</pre>
+
+<p>
+  The <code>&amp;</code> appears twice: in the parameter type (<code>&amp;String</code>) and at the call
+  (<code>&amp;city</code>). When the function ends, the borrow ends — <code>city</code> is still owned by
+  <code>main</code>. Compare this with the "give ownership back" trick from the last lesson: no moving back and forth.
+</p>
+
+<div class="note">
+  <strong>Prefer <code>&amp;str</code> for parameters</strong>
+  A <code>&amp;String</code> converts automatically into a <code>&amp;str</code>. So a parameter of type
+  <code>&amp;str</code> accepts both borrowed <code>String</code>s and string literals:
+<pre><code class="rust">fn greet(name: &amp;str) {
+    println!("Hi, {}!", name);
+}
+
+fn main() {
+    let owned = String::from("Khien");
+    greet(&amp;owned);
+    greet("Lan");
+}</code></pre>
+<pre class="output">Hi, Khien!
+Hi, Lan!</pre>
+</div>
+
+<h2>References are read-only by default</h2>
+<p>A plain <code>&amp;</code> reference only lets you read. Trying to change the value through it fails:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let mut name = String::from("Khien");
+    let r = &amp;name;
+    r.push_str(" Pham");
+    println!("{}", r);
+}</code></pre>
+
+<pre><code>error[E0596]: cannot borrow `*r` as mutable, as it is behind a `&amp;` reference
+4 |     r.push_str(" Pham");
+  |     ^ `r` is a `&amp;` reference, so it cannot be borrowed as mutable
+help: consider changing this to be a mutable reference
+  |
+3 |     let r = &amp;mut name;</code></pre>
+
+<h2>Mutable references</h2>
+<p>To change a borrowed value, use a <strong>mutable reference</strong>: <code>&amp;mut</code>. The variable itself must also be <code>mut</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let mut name = String::from("John");
+    let r = &amp;mut name;
+    r.push_str(" Doe");
+    println!("{}", name);
+}</code></pre>
+<pre class="output">John Doe</pre>
+
+<p>The same works with functions. Notice <code>mut</code> in three places: the variable, the call, and the parameter type:</p>
+
+<pre><code class="rust">fn add_exclamation(text: &amp;mut String) {
+    text.push_str("!!!");
+}
+
+fn double(n: &amp;mut i32) {
+    *n *= 2;
+}
+
+fn main() {
+    let mut text = String::from("Hello");
+    let mut score = 21;
+    add_exclamation(&amp;mut text);
+    double(&amp;mut score);
+    println!("{} {}", text, score);
+}</code></pre>
+<pre class="output">Hello!!! 42</pre>
+
+<p>
+  <code>*n</code> is a <strong>dereference</strong>: it means "the value that <code>n</code> points to". You need it to
+  do arithmetic or assignment through a reference to a number. Method calls like <code>text.push_str()</code> follow
+  the reference automatically, so no <code>*</code> is needed there.
+</p>
+
+<h2>The rule: many readers OR one writer</h2>
+<p>At any moment, a value can have <strong>either</strong>:</p>
+<ul>
+  <li>any number of shared references <code>&amp;T</code> (readers), <strong>or</strong></li>
+  <li>exactly one mutable reference <code>&amp;mut T</code> (one writer)</li>
+</ul>
+<p>— but never both at the same time. Many readers are fine:</p>
+
+<pre><code class="rust">fn main() {
+    let text = String::from("shared");
+    let r1 = &amp;text;
+    let r2 = &amp;text;
+    let r3 = &amp;text;
+    println!("{} {} {}", r1, r2, r3);
+}</code></pre>
+<pre class="output">shared shared shared</pre>
+
+<p>Two writers at the same time are rejected:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let mut s = String::from("hi");
+    let r1 = &amp;mut s;
+    let r2 = &amp;mut s;
+    r1.push_str(" there");
+    r2.push_str("!");
+    println!("{}", s);
+}</code></pre>
+
+<pre><code>error[E0499]: cannot borrow `s` as mutable more than once at a time
+3 |     let r1 = &amp;mut s;
+  |              ------ first mutable borrow occurs here
+4 |     let r2 = &amp;mut s;
+  |              ^^^^^^ second mutable borrow occurs here
+5 |     r1.push_str(" there");
+  |     -- first borrow later used here</code></pre>
+
+<p>So is changing a value while someone is still reading it:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let mut list = String::from("milk");
+    let reader = &amp;list;
+    list.push_str(", eggs");
+    println!("{}", reader);
+}</code></pre>
+
+<pre><code>error[E0502]: cannot borrow `list` as mutable because it is also borrowed as immutable
+3 |     let reader = &amp;list;
+  |                  ----- immutable borrow occurs here
+4 |     list.push_str(", eggs");
+  |     ^^^^^^^^^^^^^^^^^^^^^^^ mutable borrow occurs here
+5 |     println!("{}", reader);
+  |                    ------ immutable borrow later used here</code></pre>
+
+<p>
+  Why so strict? Remember the heap picture from the last lesson. When <code>push_str</code> needs more room, the
+  <code>String</code> may move its text to a new, bigger place on the heap and free the old one. <code>reader</code>
+  would then point to freed memory. By allowing either readers <em>or</em> one writer, Rust makes that situation
+  impossible — and the same rule also prevents data races between threads.
+</p>
+
+<h3>A borrow ends at its last use</h3>
+<p>A reference does not block the owner until the end of the scope — only until the last line that uses it. So doing things <em>one after another</em> is fine:</p>
+
+<pre><code class="rust">fn main() {
+    let mut list = String::from("milk");
+    let reader = &amp;list;
+    println!("Reading: {}", reader); // last use of reader
+
+    list.push_str(", eggs"); // OK: no reader is active any more
+
+    let writer = &amp;mut list;
+    writer.push_str(", bread"); // last use of writer
+    println!("Final: {}", list);
+}</code></pre>
+<pre class="output">Reading: milk
+Final: milk, eggs, bread</pre>
+
+<h2>No dangling references</h2>
+<p>
+  A <strong>dangling reference</strong> points to memory that has already been freed. In C this is a classic crash.
+  In Rust the compiler checks that a value lives at least as long as every reference to it:
+</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let r;
+    {
+        let s = String::from("short-lived");
+        r = &amp;s;
+    }
+    println!("{}", r);
+}</code></pre>
+
+<pre><code>error[E0597]: `s` does not live long enough
+4 |         let s = String::from("short-lived");
+  |             - binding `s` declared here
+5 |         r = &amp;s;
+  |             ^^ borrowed value does not live long enough
+6 |     }
+  |     - `s` dropped here while still borrowed
+7 |     println!("{}", r);
+  |                    - borrow later used here</code></pre>
+
+<p>
+  <code>s</code> is dropped at the inner <code>}</code>, but <code>r</code> is used after that. The same protection
+  applies to functions: you cannot return a reference to a local variable, because the local is dropped when the
+  function returns.
+</p>
+
+<pre class="error"><code class="rust">fn make_text() -&gt; &amp;String {
+    let s = String::from("hello");
+    &amp;s
+}
+
+fn main() {
+    println!("{}", make_text());
+}</code></pre>
+
+<pre><code>error[E0106]: missing lifetime specifier
+1 | fn make_text() -&gt; &amp;String {
+  |                   ^ expected named lifetime parameter
+  = help: this function's return type contains a borrowed value, but there is no value for it to be borrowed from
+help: instead, you are more likely to want to return an owned value</code></pre>
+
+<p>
+  Ignore the word "lifetime" for now — read the help line. The fix is to return the <code>String</code> itself
+  (<code>fn make_text() -&gt; String</code> and <code>s</code> as the last expression), which moves ownership out to the caller.
+</p>
+
+<h2>Cheat sheet</h2>
+<table>
+  <tr><th>You write</th><th>Meaning</th><th>Read?</th><th>Change?</th><th>How many at once</th></tr>
+  <tr><td><code>let b = a;</code></td><td>Move (or copy for Copy types)</td><td>via <code>b</code> only</td><td>if <code>b</code> is <code>mut</code></td><td>one owner</td></tr>
+  <tr><td><code>&amp;a</code></td><td>Shared borrow</td><td>yes</td><td>no</td><td>as many as you like</td></tr>
+  <tr><td><code>&amp;mut a</code></td><td>Mutable borrow</td><td>yes</td><td>yes</td><td>exactly one, and no <code>&amp;a</code> at the same time</td></tr>
+</table>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP's <code>&amp;$param</code> is the closest thing to <code>&amp;mut</code>:
+  <pre><code class="php">&lt;?php
+function addOne(int &amp;$n): void {
+    $n++;
+}
+$x = 5;
+addOne($x);   // nothing here tells you that $x may change
+echo $x;      // 6</code></pre>
+<pre><code class="rust">fn add_one(n: &amp;mut i32) {
+    *n += 1;
+}
+
+fn main() {
+    let mut x = 5;
+    add_one(&amp;mut x); // the call itself says "x may be changed"
+    println!("{}", x);
+}</code></pre>
+<pre class="output">6</pre>
+  <ul>
+    <li>In Rust you see <code>&amp;mut</code> at the <em>call</em>, not just in the function signature.</li>
+    <li>PHP objects are always shared and changeable through every handle; Rust makes you choose: <code>&amp;</code> to share read-only, <code>&amp;mut</code> for one writer.</li>
+    <li>The classic PHP bug where <code>foreach ($arr as &amp;$v)</code> leaves <code>$v</code> still referencing the last element cannot happen: a Rust borrow ends at its last use and the compiler tracks it.</li>
+  </ul>
+</div>
+
+<h2>Why borrowing is important</h2>
+<ul>
+  <li><strong>Reuse values</strong> without giving up ownership.</li>
+  <li><strong>No unnecessary copies</strong> — passing <code>&amp;big_string</code> is as cheap as passing a number, no <code>.clone()</code> needed.</li>
+  <li><strong>Safety</strong> — no dangling pointers and no "changed while I was reading it" bugs, all checked at compile time.</li>
+</ul>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> This program does not compile. Reorder the lines (without removing any) so it prints <code>20</code>.</p>
+<pre class="error"><code class="rust">fn main() {
+    let mut score = 10;
+    let a = &amp;mut score;
+    let b = &amp;mut score;
+    *a += 5;
+    *b += 5;
+    println!("{}", score);
+}</code></pre>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut score = 10;
+    let a = &amp;mut score;
+    *a += 5;
+    let b = &amp;mut score;
+    *b += 5;
+    println!("{}", score);
+}</code></pre>
+<pre class="output">20</pre>
+    <p><code>a</code>'s last use is now before <code>b</code> is created, so there is never more than one writer at a time.</p>
+  </details>
+
+  <p><strong>2.</strong> Write <code>fn add_item(list: &amp;mut String, item: &amp;str)</code> that appends an item (with <code>", "</code> before it, unless the list is empty) and <code>fn print_list(list: &amp;str)</code>. Build <code>milk, eggs, bread</code> from an empty <code>String</code> and print it.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn add_item(list: &amp;mut String, item: &amp;str) {
+    if !list.is_empty() {
+        list.push_str(", ");
+    }
+    list.push_str(item);
+}
+
+fn print_list(list: &amp;str) {
+    println!("Shopping: {}", list);
+}
+
+fn main() {
+    let mut list = String::new();
+    add_item(&amp;mut list, "milk");
+    add_item(&amp;mut list, "eggs");
+    add_item(&amp;mut list, "bread");
+    print_list(&amp;list);
+}</code></pre>
+<pre class="output">Shopping: milk, eggs, bread</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
