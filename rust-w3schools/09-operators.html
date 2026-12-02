@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9. Rust Operators · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="operators">
+<main>
+<h1>Rust Operators</h1>
+<p class="lead">Do math, update variables, compare values, and combine conditions with Rust's four groups of operators.</p>
+
+<h2>Operator groups</h2>
+<p>An <em>operator</em> works on one or two values (its <em>operands</em>) and produces a result. Rust has four groups you will use every day:</p>
+<ul>
+  <li><strong>Arithmetic</strong> — <code>+ - * / %</code></li>
+  <li><strong>Assignment</strong> — <code>= += -= *= /= %=</code></li>
+  <li><strong>Comparison</strong> — <code>== != &lt; &gt; &lt;= &gt;=</code></li>
+  <li><strong>Logical</strong> — <code>&amp;&amp; || !</code></li>
+</ul>
+
+<h2>Arithmetic operators</h2>
+<table>
+  <tr><th>Operator</th><th>Name</th><th>Example</th><th>Result</th></tr>
+  <tr><td><code>+</code></td><td>Addition</td><td><code>17 + 5</code></td><td>22</td></tr>
+  <tr><td><code>-</code></td><td>Subtraction</td><td><code>17 - 5</code></td><td>12</td></tr>
+  <tr><td><code>*</code></td><td>Multiplication</td><td><code>17 * 5</code></td><td>85</td></tr>
+  <tr><td><code>/</code></td><td>Division</td><td><code>17 / 5</code></td><td>3</td></tr>
+  <tr><td><code>%</code></td><td>Remainder (modulo)</td><td><code>17 % 5</code></td><td>2</td></tr>
+</table>
+
+<pre><code class="rust">fn main() {
+    let price = 17;
+    let qty = 5;
+
+    println!("{} + {} = {}", price, qty, price + qty);
+    println!("{} - {} = {}", price, qty, price - qty);
+    println!("{} * {} = {}", price, qty, price * qty);
+    println!("{} / {} = {}", price, qty, price / qty);
+    println!("{} % {} = {}", price, qty, price % qty);
+}</code></pre>
+<pre class="output">17 + 5 = 22
+17 - 5 = 12
+17 * 5 = 85
+17 / 5 = 3
+17 % 5 = 2</pre>
+
+<h3>Integer division drops the fraction</h3>
+<p>When both sides are integers, <code>/</code> gives an integer and throws away the remainder. Use floats when you need the decimal part:</p>
+
+<pre><code class="rust">fn main() {
+    let whole = 7 / 2;
+    let exact = 7.0 / 2.0;
+    println!("7 / 2     = {whole}");
+    println!("7.0 / 2.0 = {exact}");
+}</code></pre>
+<pre class="output">7 / 2     = 3
+7.0 / 2.0 = 3.5</pre>
+
+<p>Rust never mixes integers and floats for you. This does not compile:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let items = 7;
+    let half = items / 2.0;
+    println!("{half}");
+}</code></pre>
+<pre><code>error[E0277]: cannot divide `{integer}` by `{float}`</code></pre>
+<p>
+  <code>items</code> is an integer and <code>2.0</code> is a float, and there is no <code>/</code> between those two types.
+  Make both sides the same type, for example <code>items as f64 / 2.0</code> (<code>as</code> converts a number to another type).
+</p>
+
+<h2>Assignment operators</h2>
+<p><code>=</code> gives a variable a value. The compound operators do a calculation and store the result back in the same variable. The variable must be <code>mut</code>.</p>
+<table>
+  <tr><th>Operator</th><th>Example</th><th>Same as</th></tr>
+  <tr><td><code>=</code></td><td><code>x = 5</code></td><td><code>x = 5</code></td></tr>
+  <tr><td><code>+=</code></td><td><code>x += 3</code></td><td><code>x = x + 3</code></td></tr>
+  <tr><td><code>-=</code></td><td><code>x -= 3</code></td><td><code>x = x - 3</code></td></tr>
+  <tr><td><code>*=</code></td><td><code>x *= 3</code></td><td><code>x = x * 3</code></td></tr>
+  <tr><td><code>/=</code></td><td><code>x /= 3</code></td><td><code>x = x / 3</code></td></tr>
+  <tr><td><code>%=</code></td><td><code>x %= 3</code></td><td><code>x = x % 3</code></td></tr>
+</table>
+
+<pre><code class="rust">fn main() {
+    let mut points = 10;
+    points += 5;
+    println!("+= 5 -&gt; {points}");
+    points -= 3;
+    println!("-= 3 -&gt; {points}");
+    points *= 2;
+    println!("*= 2 -&gt; {points}");
+    points /= 5;
+    println!("/= 5 -&gt; {points}");
+    points %= 3;
+    println!("%= 3 -&gt; {points}");
+}</code></pre>
+<pre class="output">+= 5 -&gt; 15
+-= 3 -&gt; 12
+*= 2 -&gt; 24
+/= 5 -&gt; 4
+%= 3 -&gt; 1</pre>
+
+<div class="warn">
+  <strong>There is no <code>++</code> or <code>--</code></strong>
+  Rust deliberately left out the increment and decrement operators. Write <code>x += 1</code> and <code>x -= 1</code> instead.
+</div>
+
+<pre class="error"><code class="rust">fn main() {
+    let mut count = 0;
+    count++;
+    println!("{count}");
+}</code></pre>
+<pre><code>error: Rust has no postfix increment operator</code></pre>
+<p>The compiler even suggests the fix: <code>help: use `+= 1` instead</code>.</p>
+
+<h2>Comparison operators</h2>
+<p>A comparison always produces a <code>bool</code>: <code>true</code> or <code>false</code>. You will use these constantly in <a href="11-if-else.html">if..else</a> and loops.</p>
+<table>
+  <tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+  <tr><td><code>==</code></td><td>equal to</td><td><code>x == y</code></td></tr>
+  <tr><td><code>!=</code></td><td>not equal to</td><td><code>x != y</code></td></tr>
+  <tr><td><code>&gt;</code></td><td>greater than</td><td><code>x &gt; y</code></td></tr>
+  <tr><td><code>&lt;</code></td><td>less than</td><td><code>x &lt; y</code></td></tr>
+  <tr><td><code>&gt;=</code></td><td>greater than or equal to</td><td><code>x &gt;= y</code></td></tr>
+  <tr><td><code>&lt;=</code></td><td>less than or equal to</td><td><code>x &lt;= y</code></td></tr>
+</table>
+
+<pre><code class="rust">fn main() {
+    let stock = 8;
+    let ordered = 3;
+
+    println!("stock == ordered: {}", stock == ordered);
+    println!("stock != ordered: {}", stock != ordered);
+    println!("stock &gt; ordered:  {}", stock &gt; ordered);
+    println!("stock &lt; ordered:  {}", stock &lt; ordered);
+    println!("stock &gt;= 8:       {}", stock &gt;= 8);
+    println!("ordered &lt;= 2:     {}", ordered &lt;= 2);
+}</code></pre>
+<pre class="output">stock == ordered: false
+stock != ordered: true
+stock &gt; ordered:  true
+stock &lt; ordered:  false
+stock &gt;= 8:       true
+ordered &lt;= 2:     false</pre>
+
+<h2>Logical operators</h2>
+<p>Logical operators combine or flip <code>bool</code> values.</p>
+<table>
+  <tr><th>Operator</th><th>Name</th><th>True when…</th></tr>
+  <tr><td><code>&amp;&amp;</code></td><td>AND</td><td>both sides are true</td></tr>
+  <tr><td><code>||</code></td><td>OR</td><td>at least one side is true</td></tr>
+  <tr><td><code>!</code></td><td>NOT</td><td>the value is false (it flips it)</td></tr>
+</table>
+
+<pre><code class="rust">fn main() {
+    let logged_in = true;
+    let is_admin = false;
+
+    println!("logged_in &amp;&amp; is_admin: {}", logged_in &amp;&amp; is_admin);
+    println!("logged_in || is_admin: {}", logged_in || is_admin);
+    println!("!is_admin:             {}", !is_admin);
+
+    let age = 25;
+    println!("age between 18 and 65: {}", age &gt;= 18 &amp;&amp; age &lt;= 65);
+}</code></pre>
+<pre class="output">logged_in &amp;&amp; is_admin: false
+logged_in || is_admin: true
+!is_admin:             true
+age between 18 and 65: true</pre>
+
+<div class="note">
+  <strong>Short-circuit evaluation</strong>
+  <code>&amp;&amp;</code> stops as soon as the left side is <code>false</code>, and <code>||</code> stops as soon as the left side is
+  <code>true</code> — the right side is never evaluated. Same as PHP.
+</div>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <table>
+    <tr><th></th><th>PHP</th><th>Rust</th></tr>
+    <tr><td>Equality</td><td><code>==</code> (loose) and <code>===</code> (strict)</td><td>Only <code>==</code>, and it is always strict</td></tr>
+    <tr><td>Compare different types</td><td><code>5 == "5"</code> is <code>true</code></td><td>Does not compile</td></tr>
+    <tr><td>Increment</td><td><code>$i++</code></td><td><code>i += 1</code></td></tr>
+    <tr><td>Power</td><td><code>2 ** 10</code></td><td><code>2_i32.pow(10)</code></td></tr>
+    <tr><td>Logical words</td><td><code>and</code>, <code>or</code>, <code>not</code> also work</td><td>Only <code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td></tr>
+    <tr><td>Integer division</td><td><code>7 / 2</code> is <code>3.5</code></td><td><code>7 / 2</code> is <code>3</code></td></tr>
+  </table>
+  <pre><code class="php">&lt;?php
+var_dump(7 / 2);         // float(3.5)
+var_dump(intdiv(7, 2));  // int(3)</code></pre>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> A video is <code>3725</code> seconds long. Use <code>/</code> and <code>%</code> to print it as hours, minutes and seconds.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let total = 3725;
+    let hours = total / 3600;
+    let minutes = total % 3600 / 60;
+    let seconds = total % 60;
+    println!("{total} seconds = {hours}h {minutes}m {seconds}s");
+}</code></pre>
+<pre class="output">3725 seconds = 1h 2m 5s</pre>
+  </details>
+
+  <p><strong>2.</strong> A year is a leap year if it is divisible by 4 but not by 100 — unless it is also divisible by 400. Print whether 2024 and 1900 are leap years using comparison and logical operators.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let year = 2024;
+    let leap = (year % 4 == 0 &amp;&amp; year % 100 != 0) || year % 400 == 0;
+    println!("{year} is a leap year: {leap}");
+
+    let year = 1900;
+    let leap = (year % 4 == 0 &amp;&amp; year % 100 != 0) || year % 400 == 0;
+    println!("{year} is a leap year: {leap}");
+}</code></pre>
+<pre class="output">2024 is a leap year: true
+1900 is a leap year: false</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

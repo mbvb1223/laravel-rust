@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1. Rust Intro · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="intro">
+<main>
+<h1>Rust Intro</h1>
+<p class="lead">What Rust is, why people use it, and what makes it different from PHP and C/C++.</p>
+
+<h2>What is Rust?</h2>
+<p>
+  Rust is a modern, <strong>compiled</strong>, <strong>statically typed</strong> programming language.
+  It was designed for three things at once: <strong>speed</strong>, <strong>reliability</strong>, and
+  <strong>memory safety</strong>. Programs are compiled ahead of time into a native binary, so there is
+  no interpreter and no virtual machine at run time.
+</p>
+
+<p>Here is the smallest complete Rust program:</p>
+
+<pre><code class="rust">fn main() {
+    println!("Hello, Rust!");
+}</code></pre>
+<pre class="output">Hello, Rust!</pre>
+
+<ul>
+  <li><code>fn main()</code> is the entry point — every Rust program starts here.</li>
+  <li><code>println!</code> prints a line. The <code>!</code> means it is a <em>macro</em>, not a normal function (you will see why later).</li>
+  <li>Statements end with a semicolon <code>;</code>.</li>
+</ul>
+
+<h2>Why learn Rust?</h2>
+<ul>
+  <li><strong>Fast</strong> — performance is in the same league as C and C++.</li>
+  <li><strong>Low memory use</strong> — no garbage collector running in the background.</li>
+  <li><strong>Safe</strong> — whole classes of bugs (null pointer crashes, use-after-free, data races) are rejected at compile time.</li>
+  <li><strong>Great tooling</strong> — <code>cargo</code> builds, tests, formats, and manages dependencies out of the box.</li>
+  <li><strong>Used everywhere</strong> — web servers, CLI tools, game engines, operating systems, embedded devices, WebAssembly.</li>
+</ul>
+
+<h2>Rust vs C/C++</h2>
+<p>
+  C and C++ give you full control over memory, but you must allocate and free it yourself. Forget to free it and you
+  leak memory; free it twice or use it after freeing and the program crashes (or worse, becomes a security hole).
+</p>
+<p>
+  Rust is <strong>safe by default</strong>. The compiler tracks who <em>owns</em> each piece of memory and checks every
+  access before the program ever runs. Memory is freed automatically when its owner goes out of scope — without a
+  garbage collector. You will learn how this works in the <a href="19-ownership.html">Ownership</a> and
+  <a href="20-borrowing.html">Borrowing</a> lessons.
+</p>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <table>
+    <tr><th></th><th>PHP</th><th>Rust</th></tr>
+    <tr><td>Runs as</td><td>Interpreted script</td><td>Compiled native binary</td></tr>
+    <tr><td>Types</td><td>Dynamic (optional hints)</td><td>Static, checked at compile time</td></tr>
+    <tr><td>Memory</td><td>Reference counting + GC</td><td>Ownership, freed at end of scope</td></tr>
+    <tr><td>Null</td><td><code>null</code> anywhere</td><td>No null — uses <code>Option</code> instead</td></tr>
+    <tr><td>Package manager</td><td>Composer</td><td>Cargo (crates.io)</td></tr>
+    <tr><td>Entry point</td><td>Top of the file</td><td><code>fn main()</code></td></tr>
+  </table>
+  <pre><code class="php">&lt;?php
+echo "Hello, PHP!\n";</code></pre>
+</div>
+
+<div class="note">
+  <strong>The compiler is your teacher</strong>
+  Rust's compiler is strict, and you will see many errors at first. Read them carefully: they usually explain
+  exactly what is wrong and often suggest the fix.
+</div>
+
+<h2>What you will learn</h2>
+<ul>
+  <li><strong>Basics</strong> — syntax, output, comments, variables, data types, constants, operators</li>
+  <li><strong>Control flow</strong> — <code>if</code>/<code>else</code>, <code>match</code>, <code>loop</code>, <code>while</code>, <code>for</code></li>
+  <li><strong>Functions and scope</strong></li>
+  <li><strong>Strings, ownership, and borrowing</strong> — the heart of Rust</li>
+  <li><strong>Data structures</strong> — arrays, vectors, tuples, hash maps, structs, enums</li>
+</ul>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>Click <strong>Run ▶</strong> on the first example, then change it to print two lines: your name, and why you are learning Rust.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    println!("My name is Khien.");
+    println!("I am learning Rust to build fast web apps.");
+}</code></pre>
+<pre class="output">My name is Khien.
+I am learning Rust to build fast web apps.</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

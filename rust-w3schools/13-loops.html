@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13. Rust Loops · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="loops">
+<main>
+<h1>Rust Loops</h1>
+<p class="lead">Repeat a block of code with <code>loop</code>, stop it with <code>break</code>, and even return a value from it.</p>
+
+<h2>Why loops?</h2>
+<p>
+  A loop runs the same block of code again and again until a condition tells it to stop. Instead of copy-pasting
+  <code>println!</code> ten times, you write it once inside a loop — less typing, fewer mistakes, easier to read.
+  Rust has three kinds of loops:
+</p>
+<ul>
+  <li><code>loop</code> — repeats forever until you <code>break</code> out (this lesson)</li>
+  <li><code>while</code> — repeats while a condition is true (<a href="14-while-loops.html">While Loops</a>)</li>
+  <li><code>for</code> — repeats over a range or a collection (<a href="15-for-loops.html">For Loops</a>)</li>
+</ul>
+
+<h2>loop and break</h2>
+<p><code>loop</code> is the simplest loop: it has no condition and keeps going until it reaches a <code>break</code>.</p>
+
+<pre><code class="rust">fn main() {
+    let mut attempt = 1;
+
+    loop {
+        println!("Connecting... attempt {attempt}");
+
+        if attempt == 3 {
+            println!("Connected!");
+            break;
+        }
+
+        attempt += 1;
+    }
+}</code></pre>
+<pre class="output">Connecting... attempt 1
+Connecting... attempt 2
+Connecting... attempt 3
+Connected!</pre>
+
+<div class="warn">
+  <strong>Always have a way out</strong>
+  A <code>loop</code> without a reachable <code>break</code> runs forever and your program hangs. If that happens in the
+  terminal, press <code>Ctrl+C</code> to stop it.
+</div>
+
+<h2>Returning a value with break</h2>
+<p>
+  <code>loop</code> is an expression, so it can produce a value. Put the value after <code>break</code>, and it becomes
+  the result of the whole loop:
+</p>
+
+<pre><code class="rust">fn main() {
+    let mut n = 1;
+
+    let result = loop {
+        n *= 2;
+        if n &gt; 1000 {
+            break n;
+        }
+    };
+
+    println!("First power of 2 above 1000: {result}");
+}</code></pre>
+<pre class="output">First power of 2 above 1000: 1024</pre>
+
+<ul>
+  <li><code>break n;</code> stops the loop and hands back <code>n</code>.</li>
+  <li>Because the loop is the right-hand side of <code>let result = ...</code>, it needs a <strong>semicolon after the closing brace</strong>.</li>
+  <li>This is handy when the loop's job is to <em>find</em> something: the answer comes straight out of the loop, and <code>result</code> itself does not need to be <code>mut</code>.</li>
+</ul>
+
+<p>You can return any expression, not just a variable:</p>
+
+<pre><code class="rust">fn main() {
+    let mut counter = 0;
+
+    let total = loop {
+        counter += 1;
+        if counter == 5 {
+            break counter * 10;
+        }
+    };
+
+    println!("counter = {counter}, total = {total}");
+}</code></pre>
+<pre class="output">counter = 5, total = 50</pre>
+
+<div class="note">
+  <strong>continue works here too</strong>
+  <code>continue</code> skips the rest of the current round and jumps straight to the next one. It is covered with examples in
+  <a href="14-while-loops.html">While Loops</a>, and it works the same way in all three kinds of loops.
+</div>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  Rust's <code>loop</code> is PHP's <code>while (true)</code> with a dedicated keyword. The difference is that PHP's
+  <code>break</code> cannot carry a value, so you need an extra variable:
+  <pre><code class="php">&lt;?php
+$n = 1;
+while (true) {
+    $n *= 2;
+    if ($n &gt; 1000) {
+        break;
+    }
+}
+$result = $n;</code></pre>
+  In Rust, <code>let result = loop { ... break n; };</code> does both in one step. Writing <code>while true</code> in Rust
+  compiles, but the compiler warns you to use <code>loop</code> instead.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    Using <code>loop</code>, add the numbers 1, 2, 3, ... until the sum is greater than 100. Use <code>break</code> to
+    return the last number you added, then print it together with the sum.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut n = 0;
+    let mut sum = 0;
+
+    let last = loop {
+        n += 1;
+        sum += n;
+        if sum &gt; 100 {
+            break n;
+        }
+    };
+
+    println!("Stopped at {last}, sum = {sum}");
+}</code></pre>
+<pre class="output">Stopped at 14, sum = 105</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

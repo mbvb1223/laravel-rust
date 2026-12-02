@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>11. Rust If..Else · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="if-else">
+<main>
+<h1>Rust If..Else</h1>
+<p class="lead">Run different code depending on a condition — and use <code>if</code> as an expression that produces a value.</p>
+
+<h2>Conditions</h2>
+<p>
+  A condition is any expression that evaluates to a <a href="10-booleans.html"><code>bool</code></a>, usually built with
+  comparison operators: <code>a &lt; b</code>, <code>a &gt;= b</code>, <code>a == b</code>, <code>a != b</code>, and so on.
+  Rust gives you these tools to act on conditions:
+</p>
+<ul>
+  <li><code>if</code> — run a block when the condition is true</li>
+  <li><code>else</code> — run a block when it is false</li>
+  <li><code>else if</code> — test another condition when the previous one was false</li>
+  <li><code>match</code> — compare one value against many patterns (next lesson: <a href="12-match.html">Match</a>)</li>
+</ul>
+<p>Unlike many languages, Rust's <code>if..else</code> can be used both as a <em>statement</em> (do something) and as an <em>expression</em> (produce a value).</p>
+
+<h2>if</h2>
+<pre><code class="rust">fn main() {
+    if 10 &gt; 3 {
+        println!("10 is greater than 3");
+    }
+
+    let balance = 120;
+    let price = 80;
+    if balance &gt;= price {
+        println!("You can afford it");
+    }
+}</code></pre>
+<pre class="output">10 is greater than 3
+You can afford it</pre>
+
+<ul>
+  <li>No parentheses around the condition. <code>if (x &gt; 3)</code> still compiles, but the compiler warns about unnecessary parentheses.</li>
+  <li>The curly braces are <strong>required</strong>, even for a single line.</li>
+  <li>The condition must be a <code>bool</code> — <code>if balance { }</code> is a compile error.</li>
+</ul>
+
+<h2>if..else</h2>
+<pre><code class="rust">fn main() {
+    let stock = 0;
+
+    if stock &gt; 0 {
+        println!("In stock: {stock} left");
+    } else {
+        println!("Sold out");
+    }
+}</code></pre>
+<pre class="output">Sold out</pre>
+
+<h2>else if</h2>
+<p>Chain conditions with <code>else if</code>. They are checked from top to bottom, and only the <strong>first</strong> matching block runs:</p>
+
+<pre><code class="rust">fn main() {
+    let battery = 42;
+
+    if battery &gt;= 80 {
+        println!("Battery full");
+    } else if battery &gt;= 30 {
+        println!("Battery OK");
+    } else if battery &gt;= 10 {
+        println!("Battery low");
+    } else {
+        println!("Battery critical!");
+    }
+}</code></pre>
+<pre class="output">Battery OK</pre>
+<p><code>42 &gt;= 10</code> is also true, but that branch is never reached because <code>battery &gt;= 30</code> matched first.</p>
+
+<h2>if as an expression</h2>
+<p>Because <code>if</code> produces a value, you can assign its result directly to a variable:</p>
+
+<pre><code class="rust">fn main() {
+    let hour = 20;
+
+    let greeting = if hour &lt; 12 {
+        "Good morning"
+    } else if hour &lt; 18 {
+        "Good afternoon"
+    } else {
+        "Good evening"
+    };
+
+    println!("{greeting}!");
+}</code></pre>
+<pre class="output">Good evening!</pre>
+
+<ul>
+  <li>The value of each branch is its last expression — note there is <strong>no semicolon</strong> after <code>"Good morning"</code>.</li>
+  <li>The whole <code>let</code> statement ends with a semicolon after the final <code>}</code>.</li>
+  <li>An <code>else</code> is <strong>required</strong>: the variable must get a value no matter which way the condition goes.</li>
+</ul>
+
+<h3>Short one-line form</h3>
+<p>For simple cases, write it on one line. This is Rust's replacement for the ternary operator <code>? :</code>, which Rust does not have:</p>
+
+<pre><code class="rust">fn main() {
+    let a = 7;
+    let b = 12;
+    let bigger = if a &gt; b { a } else { b };
+    let parity = if bigger % 2 == 0 { "even" } else { "odd" };
+    println!("{bigger} is the bigger number and it is {parity}");
+}</code></pre>
+<pre class="output">12 is the bigger number and it is even</pre>
+
+<h2>Both branches must have the same type</h2>
+<p>A variable has exactly one type, so every branch of an <code>if</code> expression must produce a value of that same type:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let in_stock = true;
+    let label = if in_stock { "Available" } else { 0 };
+    println!("{label}");
+}</code></pre>
+<pre><code>error[E0308]: `if` and `else` have incompatible types
+  |     let label = if in_stock { "Available" } else { 0 };
+  |                               -----------          ^ expected `&amp;str`, found integer</code></pre>
+<p>The first branch is a string, so the compiler expects the <code>else</code> branch to be a string too. Fix it with <code>else { "Sold out" }</code>.</p>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <table>
+    <tr><th></th><th>PHP</th><th>Rust</th></tr>
+    <tr><td>Condition</td><td><code>if ($x &gt; 3) { }</code></td><td><code>if x &gt; 3 { }</code></td></tr>
+    <tr><td>Else-if</td><td><code>elseif</code> or <code>else if</code></td><td><code>else if</code> only</td></tr>
+    <tr><td>Ternary</td><td><code>$a &gt; $b ? $a : $b</code></td><td><code>if a &gt; b { a } else { b }</code></td></tr>
+    <tr><td>Braces</td><td>Optional for one statement</td><td>Always required</td></tr>
+    <tr><td>Branch types</td><td>Any mix</td><td>Must match when used as a value</td></tr>
+  </table>
+  <pre><code class="php">&lt;?php
+$hour = 20;
+$greeting = $hour &lt; 12 ? 'Good morning' : 'Good evening';</code></pre>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> An online shop charges shipping based on the order total: <code>0</code> if the total is 100 or more,
+    <code>5</code> if it is 50 or more, otherwise <code>10</code>. Use <code>if</code> as an expression to compute the fee for a
+    total of <code>65</code>, then print the total, the fee, and the amount to pay.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let total = 65;
+
+    let shipping = if total &gt;= 100 {
+        0
+    } else if total &gt;= 50 {
+        5
+    } else {
+        10
+    };
+
+    println!("Order: {total}, shipping: {shipping}, to pay: {}", total + shipping);
+}</code></pre>
+<pre class="output">Order: 65, shipping: 5, to pay: 70</pre>
+  </details>
+
+  <p><strong>2.</strong> Store a temperature in a variable and print <code>"freezing"</code> when it is below 0, <code>"cold"</code> below 15, <code>"warm"</code> below 28, and <code>"hot"</code> otherwise. Try it with <code>-3</code>.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let celsius = -3;
+
+    let feeling = if celsius &lt; 0 {
+        "freezing"
+    } else if celsius &lt; 15 {
+        "cold"
+    } else if celsius &lt; 28 {
+        "warm"
+    } else {
+        "hot"
+    };
+
+    println!("{celsius}°C feels {feeling}");
+}</code></pre>
+<pre class="output">-3°C feels freezing</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

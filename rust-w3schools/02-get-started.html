@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2. Rust Get Started · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="get-started">
+<main>
+<h1>Rust Get Started</h1>
+<p class="lead">Install Rust, create and run your first Cargo project, and set up a way to run every example in this course.</p>
+
+<h2>Try Rust in the browser first</h2>
+<p>
+  You do not need to install anything to write your first program. The official
+  <a href="https://play.rust-lang.org/" target="_blank" rel="noopener">Rust Playground</a> compiles and runs code
+  on a server and shows you the result. Every example in this course has a <strong>Run ▶</strong> button that opens
+  it there.
+</p>
+
+<pre><code class="rust">fn main() {
+    println!("My first Rust program!");
+}</code></pre>
+<pre class="output">My first Rust program!</pre>
+
+<h2>Install Rust with rustup</h2>
+<p>
+  On a real machine, Rust is installed with <strong>rustup</strong>, the official installer and version manager.
+  On macOS or Linux, run this in a terminal and accept the default options:
+</p>
+<pre><code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code></pre>
+<p>
+  On Windows, download and run <code>rustup-init.exe</code> from
+  <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noopener">rust-lang.org/tools/install</a>.
+  The installer gives you three tools:
+</p>
+<ul>
+  <li><code>rustup</code> — installs and updates Rust itself (<code>rustup update</code>).</li>
+  <li><code>rustc</code> — the compiler that turns <code>.rs</code> files into a program.</li>
+  <li><code>cargo</code> — the build tool and package manager you will use every day.</li>
+</ul>
+
+<div class="note">
+  <strong>Not needed for this course</strong>
+  In this repo Rust already lives inside a Docker container, so you can skip installing it on your Mac.
+  See <a href="#running-the-lessons">Running the lessons</a> below.
+</div>
+
+<h2>Check the installation</h2>
+<p>Ask the compiler and Cargo for their version numbers:</p>
+<pre><code>rustc --version
+cargo --version</code></pre>
+<pre class="output">rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)</pre>
+<p>Your numbers may be newer. If you see a version instead of "command not found", Rust is ready.</p>
+
+<h2>Create a project with Cargo</h2>
+<p><code>cargo new</code> creates a folder with everything a Rust program needs:</p>
+<pre><code>cargo new hello</code></pre>
+<pre class="output">    Creating binary (application) `hello` package
+note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</pre>
+
+<pre><code>hello/
+├── Cargo.toml
+└── src/
+    └── main.rs</code></pre>
+
+<p><strong><code>Cargo.toml</code></strong> holds the project settings: its name, version, Rust edition, and dependencies.</p>
+<pre><code>[package]
+name = "hello"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]</code></pre>
+
+<p><strong><code>src/main.rs</code></strong> is where your code goes. Cargo fills it with a starter program:</p>
+<pre><code class="rust">fn main() {
+    println!("Hello, world!");
+}</code></pre>
+<pre class="output">Hello, world!</pre>
+
+<div class="note">
+  <strong>Git comes free</strong>
+  When you run <code>cargo new</code> outside an existing Git repository, Cargo also creates a <code>.git</code> folder
+  and a <code>.gitignore</code> that ignores <code>target/</code>.
+</div>
+
+<h2>Build and run the project</h2>
+<p>Move into the project folder and run it:</p>
+<pre><code>cd hello
+cargo run</code></pre>
+<pre class="output">   Compiling hello v0.1.0 (/workspace/rust-w3schools/hello)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running `target/debug/hello`
+Hello, world!</pre>
+<p>
+  <code>cargo run</code> does two jobs: it <strong>compiles</strong> your code into a binary inside
+  <code>target/debug/</code>, then <strong>runs</strong> that binary. Only the last line is your program's output; the
+  lines above it are Cargo's status messages. Run it again without changes and Cargo skips the compile step.
+</p>
+
+<table>
+  <tr><th>Command</th><th>What it does</th></tr>
+  <tr><td><code>cargo run</code></td><td>Compile (if needed) and run</td></tr>
+  <tr><td><code>cargo build</code></td><td>Compile only; binary goes to <code>target/debug/</code></td></tr>
+  <tr><td><code>cargo check</code></td><td>Check for errors without producing a binary (fastest)</td></tr>
+  <tr><td><code>cargo build --release</code></td><td>Optimized build in <code>target/release/</code></td></tr>
+</table>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP runs your source file directly; Rust must compile it first. Cargo plays the role of Composer and more.
+  <table>
+    <tr><th>PHP</th><th>Rust</th></tr>
+    <tr><td><code>composer.json</code></td><td><code>Cargo.toml</code></td></tr>
+    <tr><td><code>composer.lock</code></td><td><code>Cargo.lock</code> (created on first build)</td></tr>
+    <tr><td><code>composer init</code> / <code>laravel new</code></td><td><code>cargo new</code></td></tr>
+    <tr><td><code>php index.php</code></td><td><code>cargo run</code></td></tr>
+    <tr><td><code>vendor/</code></td><td><code>target/</code> holds compiled output; downloaded crates live in Cargo's cache</td></tr>
+    <tr><td>Packagist</td><td>crates.io</td></tr>
+  </table>
+</div>
+
+<h2>Compile a single file with rustc</h2>
+<p>
+  For a quick one-file experiment you can call the compiler directly. It produces an executable named after the file
+  (<code>main.exe</code> on Windows):
+</p>
+<pre><code>rustc --edition 2024 main.rs
+./main</code></pre>
+<pre class="output">Hello, world!</pre>
+
+<div class="warn">
+  <strong>Always pass <code>--edition</code> to rustc</strong>
+  Plain <code>rustc main.rs</code> compiles with the old <strong>2015</strong> edition, so some modern code behaves
+  differently or fails. Cargo reads the edition from <code>Cargo.toml</code>, which is one more reason to use Cargo for
+  anything beyond a quick test.
+</div>
+
+<h2 id="running-the-lessons">Running the lessons</h2>
+
+<h3>Option A: the Run ▶ button</h3>
+<p>
+  Click <strong>Run ▶</strong> on any example. It opens the Rust Playground (stable channel, edition 2024) with the code
+  already filled in — press <strong>Run</strong> there and compare the result with the <em>Output</em> box on this page.
+  Change the code freely; nothing is saved. <strong>Copy</strong> copies the example to your clipboard.
+</p>
+
+<h3>Option B: locally in this repo's Docker container</h3>
+<p>
+  The <code>app</code> service in <code>docker-compose.yml</code> is built from <code>docker/dev/Dockerfile</code>,
+  which starts from the official <code>rust</code> image (with <code>rustc</code>, <code>cargo</code>,
+  <code>clippy</code>, and <code>rustfmt</code>). The whole repo is mounted at <code>/workspace</code>, so files you edit
+  on your Mac appear inside the container instantly. Run these commands from the repo root.
+</p>
+
+<p><strong>1. Start the container</strong> (skip if it is already running):</p>
+<pre><code>docker compose up -d</code></pre>
+
+<p><strong>2. Create a scratch project</strong> next to the lessons:</p>
+<pre><code>docker compose exec -w /workspace/rust-w3schools app cargo new hello</code></pre>
+<pre class="output">    Creating binary (application) `hello` package
+note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html</pre>
+
+<p>
+  <strong>3. Edit</strong> <code>rust-w3schools/hello/src/main.rs</code> in your editor on the Mac — paste in any
+  example from a lesson.
+</p>
+
+<p><strong>4. Run it</strong> inside the container:</p>
+<pre><code>docker compose exec -w /workspace/rust-w3schools/hello app cargo run</code></pre>
+<pre class="output">   Compiling hello v0.1.0 (/workspace/rust-w3schools/hello)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running `target/debug/hello`
+Hello, world!</pre>
+
+<p>
+  <code>-w</code> sets the working directory inside the container, so Cargo finds the right <code>Cargo.toml</code>.
+  If you run many commands in a row, open a shell in the container once and type <code>cargo run</code> directly
+  (leave with <code>exit</code>):
+</p>
+<pre><code>docker compose exec -w /workspace/rust-w3schools/hello app bash</code></pre>
+
+<p><strong>5. Clean up</strong> when you are done, so the lessons folder only contains lesson pages:</p>
+<pre><code>rm -rf rust-w3schools/hello</code></pre>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    Using the Docker container, create a project called <code>greet</code>, make it print a greeting and today's
+    lesson topic on two lines, run it, then delete the project.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code>docker compose exec -w /workspace/rust-w3schools app cargo new greet</code></pre>
+<p>Edit <code>rust-w3schools/greet/src/main.rs</code>:</p>
+<pre><code class="rust">fn main() {
+    println!("Xin chào from Docker!");
+    println!("Today: Rust Get Started");
+}</code></pre>
+<pre class="output">Xin chào from Docker!
+Today: Rust Get Started</pre>
+<pre><code>docker compose exec -w /workspace/rust-w3schools/greet app cargo run
+rm -rf rust-w3schools/greet</code></pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>22. Rust Arrays · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="arrays">
+<main>
+<h1>Rust Arrays</h1>
+<p class="lead">A fixed-size list of values that all have the same type.</p>
+
+<h2>Create an Array</h2>
+<p>
+  An array stores several values in one variable. Write the values inside square brackets <code>[]</code>,
+  separated by commas:
+</p>
+
+<pre><code class="rust">fn main() {
+    let scores = [90, 75, 82, 68];
+    let days: [&amp;str; 3] = ["Mon", "Tue", "Wed"];
+    let zeros = [0; 5];
+
+    println!("{:?}", scores);
+    println!("{:?}", days);
+    println!("{:?}", zeros);
+}</code></pre>
+<pre class="output">[90, 75, 82, 68]
+["Mon", "Tue", "Wed"]
+[0, 0, 0, 0, 0]</pre>
+
+<ul>
+  <li>The type of an array is written <code>[type; length]</code>. <code>days</code> is <code>[&amp;str; 3]</code>: three string slices. Usually Rust infers it for you.</li>
+  <li><code>[0; 5]</code> means "the value <code>0</code>, repeated 5 times" — handy for a starting buffer.</li>
+  <li>All elements must have the <strong>same type</strong>. <code>[1, "two"]</code> does not compile.</li>
+  <li><code>{:?}</code> prints the whole array — more on that below.</li>
+</ul>
+
+<h2>Access Array Elements</h2>
+<p>Use the index number inside square brackets. Indexes start at <code>0</code>, so the first element is <code>[0]</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let colors = ["red", "green", "blue"];
+
+    println!("First: {}", colors[0]);
+    println!("Last: {}", colors[2]);
+}</code></pre>
+<pre class="output">First: red
+Last: green</pre>
+
+<h2>Change Array Values</h2>
+<p>To change an element, the array must be declared with <code>mut</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let mut scores = [70, 85, 90];
+    scores[0] = 75;
+
+    println!("New first score: {}", scores[0]);
+}</code></pre>
+<pre class="output">New first score: 75</pre>
+
+<p>You can change the <em>values</em>, but never the <em>length</em>: an array of 3 elements stays an array of 3 elements.</p>
+
+<h2>Array Length</h2>
+<p>The <code>.len()</code> method returns how many elements the array has:</p>
+
+<pre><code class="rust">fn main() {
+    let scores = [70, 85, 90, 60];
+    println!("There are {} scores", scores.len());
+}</code></pre>
+<pre class="output">There are 4 scores</pre>
+
+<h2>Loop Through an Array</h2>
+<p>A <a href="15-for-loops.html"><code>for</code> loop</a> visits every element in order:</p>
+
+<pre><code class="rust">fn main() {
+    let fruits = ["apple", "banana", "cherry"];
+
+    for fruit in fruits {
+        println!("I like {}", fruit);
+    }
+}</code></pre>
+<pre class="output">I like apple
+I like banana
+I like cherry</pre>
+
+<p>If you also need the position, loop over the index range <code>0..len()</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let scores = [70, 85, 90];
+    let mut total = 0;
+
+    for i in 0..scores.len() {
+        println!("Score #{}: {}", i + 1, scores[i]);
+        total += scores[i];
+    }
+
+    println!("Total: {}", total);
+}</code></pre>
+<pre class="output">Score #1: 70
+Score #2: 85
+Score #3: 90
+Total: 245</pre>
+
+<h2>Print the Entire Array</h2>
+<p>
+  <code>{}</code> works for single values like numbers and strings, but not for a whole array. Arrays have no
+  "user-facing" format, so this does not compile:
+</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let primes = [2, 3, 5, 7];
+    println!("{}", primes);
+}</code></pre>
+
+<pre><code>error[E0277]: `[{integer}; 4]` doesn't implement `std::fmt::Display`
+   = note: in format strings you may be able to use `{:?}` (or `{:#?}` for pretty-print) instead</code></pre>
+
+<p>The compiler even tells you the fix: use the <strong>debug</strong> format <code>{:?}</code>.</p>
+
+<pre><code class="rust">fn main() {
+    let primes = [2, 3, 5, 7];
+
+    println!("All primes: {:?}", primes);
+    println!("Second prime: {}", primes[1]);
+}</code></pre>
+<pre class="output">All primes: [2, 3, 5, 7]
+Second prime: 3</pre>
+
+<div class="note">
+  <strong>Rule of thumb</strong>
+  Use <code>{}</code> for simple values (numbers, strings, chars, booleans) and <code>{:?}</code> for data structures
+  (arrays, vectors, tuples, and later structs).
+</div>
+
+<h2>Out of Bounds</h2>
+<p>
+  Asking for an index that does not exist is a bug. If the index is a constant, the compiler spots it and refuses to
+  build (<code>error: this operation will panic at runtime</code>). If the index is only known while the program
+  runs, the program stops with a <strong>panic</strong>:
+</p>
+
+<pre><code class="rust">let primes = [2, 3, 5, 7];
+let position = 10; // imagine this came from user input
+println!("{}", primes[position]);</code></pre>
+
+<pre><code>thread 'main' panicked at src/main.rs:3:16:
+index out of bounds: the len is 4 but the index is 10</code></pre>
+
+<p>
+  Rust never reads memory outside the array — it stops the program instead. In the
+  <a href="23-vectors.html">Vectors</a> lesson you will see <code>.get()</code>, which returns "nothing" instead of
+  crashing.
+</p>
+
+<h2>Fixed Size (Arrays) vs. Dynamic Size (Vectors)</h2>
+<p>An array's length is part of its type, so you cannot add or remove elements:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let mut cities = ["Hanoi", "Hue", "Da Nang"];
+    cities.push("Saigon");
+}</code></pre>
+
+<pre><code>error[E0599]: no method named `push` found for array `[&amp;str; 3]` in the current scope</code></pre>
+
+<p>When the list needs to grow or shrink, use a <strong>vector</strong> instead. It is created with the <code>vec!</code> macro:</p>
+
+<pre><code class="rust">fn main() {
+    let mut cities = vec!["Hanoi", "Hue", "Da Nang"];
+    cities.push("Saigon");
+
+    println!("{:?}", cities);
+}</code></pre>
+<pre class="output">["Hanoi", "Hue", "Da Nang", "Saigon"]</pre>
+
+<table>
+  <tr><th></th><th>Array</th><th>Vector</th></tr>
+  <tr><td>Written as</td><td><code>[1, 2, 3]</code></td><td><code>vec![1, 2, 3]</code></td></tr>
+  <tr><td>Type</td><td><code>[i32; 3]</code></td><td><code>Vec&lt;i32&gt;</code></td></tr>
+  <tr><td>Size</td><td>Fixed at compile time</td><td>Grows and shrinks at run time</td></tr>
+  <tr><td>Use when</td><td>The count never changes (days of the week, RGB values)</td><td>The count changes (cart items, rows from a database)</td></tr>
+</table>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  A PHP array can grow forever and mix any types:
+  <pre><code class="php">&lt;?php
+$scores = [70, 85, 90];
+$scores[] = 95;       // grows
+$scores[] = "oops";   // mixed types, no complaint
+echo count($scores);  // 5
+print_r($scores);</code></pre>
+  A Rust array is much stricter: one type, fixed length. <code>count($a)</code> becomes <code>a.len()</code> and
+  <code>print_r($a)</code> becomes <code>println!("{:?}", a)</code>. For a PHP-style growing list you want a
+  <a href="23-vectors.html">vector</a>; for PHP's key =&gt; value arrays you want a <a href="25-hashmap.html">HashMap</a>.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> Store one week of temperatures in an array. Use a loop to find the highest one, then print how many days were recorded and the highest temperature.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let temps = [31, 33, 29, 35, 32, 30, 34];
+    let mut highest = temps[0];
+
+    for t in temps {
+        if t &gt; highest {
+            highest = t;
+        }
+    }
+
+    println!("Days recorded: {}", temps.len());
+    println!("Highest: {}°C", highest);
+}</code></pre>
+<pre class="output">Days recorded: 7
+Highest: 35°C</pre>
+  </details>
+
+  <p><strong>2.</strong> Create an array of five zeros with <code>[0; 5]</code>, then fill each position with its index squared and print the whole array.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut squares = [0; 5];
+
+    for i in 0..squares.len() {
+        squares[i] = i * i;
+    }
+
+    println!("{:?}", squares);
+}</code></pre>
+<pre class="output">[0, 1, 4, 9, 16]</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

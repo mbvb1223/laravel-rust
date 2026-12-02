@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12. Rust Match · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="match">
+<main>
+<h1>Rust Match</h1>
+<p class="lead">Compare one value against a list of patterns and run the first arm that fits — a safer, more powerful <code>switch</code>.</p>
+
+<h2>Basic match</h2>
+<p>When you would otherwise write a long chain of <code>else if</code>, use <code>match</code>. It takes a value and checks it against each <em>arm</em> from top to bottom:</p>
+
+<pre><code class="rust">fn main() {
+    let month = 4;
+
+    match month {
+        1 =&gt; println!("January"),
+        2 =&gt; println!("February"),
+        3 =&gt; println!("March"),
+        4 =&gt; println!("April"),
+        5 =&gt; println!("May"),
+        6 =&gt; println!("June"),
+        _ =&gt; println!("Second half of the year or invalid"),
+    }
+}</code></pre>
+<pre class="output">April</pre>
+
+<ul>
+  <li>Each arm is <code>pattern =&gt; code,</code>.</li>
+  <li>Only the <strong>first</strong> matching arm runs. There is no fall-through, so no <code>break</code> is needed.</li>
+  <li><code>_</code> is the wildcard: it matches anything that the arms above did not. It works like <code>default</code>.</li>
+</ul>
+
+<h2>A match must cover every value</h2>
+<p>Rust checks at compile time that <em>every</em> possible value is handled. This is called <strong>exhaustiveness</strong>. Forget the <code>_</code> arm and the program does not compile:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let day = 3;
+    match day {
+        1 =&gt; println!("Monday"),
+        2 =&gt; println!("Tuesday"),
+        3 =&gt; println!("Wednesday"),
+    }
+}</code></pre>
+<pre><code>error[E0004]: non-exhaustive patterns: `i32::MIN..=0_i32` and `4_i32..=i32::MAX` not covered</code></pre>
+<p><code>day</code> is an <code>i32</code>, so it could be <code>0</code>, <code>-5</code> or <code>1000</code>. The compiler lists exactly which values are missing. Add <code>_ =&gt; ...</code> to handle them.</p>
+
+<h2>Multiple values in one arm</h2>
+<p>Use <code>|</code> (read it as "or") to let several values share an arm:</p>
+
+<pre><code class="rust">fn main() {
+    let day = 6;
+
+    match day {
+        1 | 2 | 3 | 4 | 5 =&gt; println!("Weekday: time to work"),
+        6 | 7 =&gt; println!("Weekend: time to learn Rust"),
+        _ =&gt; println!("Not a valid day"),
+    }
+}</code></pre>
+<pre class="output">Weekend: time to learn Rust</pre>
+
+<h2>Ranges in patterns</h2>
+<p>An inclusive range <code>a..=b</code> matches every value from <code>a</code> to <code>b</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let score = 83;
+
+    match score {
+        90..=100 =&gt; println!("Grade A"),
+        80..=89 =&gt; println!("Grade B"),
+        65..=79 =&gt; println!("Grade C"),
+        0..=64 =&gt; println!("Grade F"),
+        _ =&gt; println!("Invalid score"),
+    }
+}</code></pre>
+<pre class="output">Grade B</pre>
+
+<h2>Guards and naming the value</h2>
+<p>
+  Instead of a fixed value, an arm can use a name. The name <em>binds</em> to the matched value, and an <code>if</code>
+  after it (a <strong>guard</strong>) adds an extra condition:
+</p>
+
+<pre><code class="rust">fn main() {
+    let temperature = -4;
+
+    match temperature {
+        t if t &lt; 0 =&gt; println!("{t}°C: below freezing"),
+        0 =&gt; println!("Exactly zero"),
+        t if t % 2 == 0 =&gt; println!("{t}°C: positive and even"),
+        t =&gt; println!("{t}°C: positive and odd"),
+    }
+}</code></pre>
+<pre class="output">-4°C: below freezing</pre>
+<p>The last arm, <code>t</code>, has no guard, so it matches everything left — just like <code>_</code>, but it also gives you the value.</p>
+
+<h2>match returns a value</h2>
+<p>Like <a href="11-if-else.html"><code>if</code></a>, <code>match</code> is an expression. Assign its result to a variable and end the statement with <code>;</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let status = 404;
+
+    let text = match status {
+        200 | 201 =&gt; "OK",
+        301 | 302 =&gt; "Redirect",
+        404 =&gt; "Not Found",
+        500..=599 =&gt; "Server Error",
+        _ =&gt; "Other",
+    };
+
+    println!("{status} {text}");
+}</code></pre>
+<pre class="output">404 Not Found</pre>
+
+<p>All arms must return the <strong>same type</strong> — here every arm is a string. An arm can also be a block <code>{ ... }</code> with several statements; its last expression is the value:</p>
+
+<pre><code class="rust">fn main() {
+    let items = 12;
+
+    let discount = match items {
+        0 =&gt; 0,
+        1..=9 =&gt; 5,
+        _ =&gt; {
+            println!("Bulk order!");
+            15
+        }
+    };
+
+    println!("Discount: {discount}%");
+}</code></pre>
+<pre class="output">Bulk order!
+Discount: 15%</pre>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP 8's <code>match</code> is the closest cousin. Both return a value, compare strictly, and never fall through.
+  The big difference is <em>when</em> a missing case is caught:
+  <pre><code class="php">&lt;?php
+$status = 404;
+$text = match ($status) {
+    200, 201 =&gt; 'OK',
+    404 =&gt; 'Not Found',
+    default =&gt; 'Other',
+};
+// Without "default", an unknown status throws UnhandledMatchError at runtime.</code></pre>
+  <table>
+    <tr><th></th><th>PHP</th><th>Rust</th></tr>
+    <tr><td>Several values</td><td><code>200, 201 =&gt;</code></td><td><code>200 | 201 =&gt;</code></td></tr>
+    <tr><td>Default arm</td><td><code>default =&gt;</code></td><td><code>_ =&gt;</code></td></tr>
+    <tr><td>Missing case</td><td>Runtime error</td><td>Compile error</td></tr>
+    <tr><td>Ranges / guards</td><td>Use <code>match (true)</code> tricks</td><td>Built in: <code>1..=9</code>, <code>n if n &lt; 0</code></td></tr>
+  </table>
+  Unlike PHP's old <code>switch</code>, there is no <code>break</code> and no accidental fall-through.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Classify an HTTP status code with <code>match</code> and ranges: 200–299 is <code>"success"</code>,
+    300–399 <code>"redirect"</code>, 400–499 <code>"client error"</code>, 500–599 <code>"server error"</code>, anything else
+    <code>"unknown"</code>. Store the result in a variable and print it for <code>422</code>.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let code = 422;
+
+    let kind = match code {
+        200..=299 =&gt; "success",
+        300..=399 =&gt; "redirect",
+        400..=499 =&gt; "client error",
+        500..=599 =&gt; "server error",
+        _ =&gt; "unknown",
+    };
+
+    println!("{code} is a {kind}");
+}</code></pre>
+<pre class="output">422 is a client error</pre>
+  </details>
+
+  <p><strong>2.</strong> Rewrite the battery example from <a href="11-if-else.html">If..Else</a> (80+ full, 30+ OK, 10+ low, else critical) as a <code>match</code> with ranges. Try it with <code>7</code>.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let battery = 7;
+
+    let state = match battery {
+        80..=100 =&gt; "full",
+        30..=79 =&gt; "OK",
+        10..=29 =&gt; "low",
+        _ =&gt; "critical",
+    };
+
+    println!("Battery {battery}%: {state}");
+}</code></pre>
+<pre class="output">Battery 7%: critical</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10. Rust Booleans · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="booleans">
+<main>
+<h1>Rust Booleans</h1>
+<p class="lead">The <code>bool</code> type holds exactly one of two values — <code>true</code> or <code>false</code> — and drives every decision your program makes.</p>
+
+<h2>The bool type</h2>
+<p>
+  Many questions in a program only have two answers: yes/no, on/off, open/closed. Rust stores those answers in the
+  <code>bool</code> type, which has just two possible values: <code>true</code> and <code>false</code>.
+</p>
+
+<pre><code class="rust">fn main() {
+    let is_open: bool = true;
+    let has_discount: bool = false;
+
+    println!("Shop is open: {is_open}");
+    println!("Discount available: {has_discount}");
+}</code></pre>
+<pre class="output">Shop is open: true
+Discount available: false</pre>
+
+<h3>Type inference</h3>
+<p>Writing <code>: bool</code> is optional. The compiler sees <code>true</code> or <code>false</code> and infers the type for you:</p>
+
+<pre><code class="rust">fn main() {
+    let dark_mode = true;
+    let notifications = false;
+
+    println!("Dark mode: {dark_mode}, notifications: {notifications}");
+}</code></pre>
+<pre class="output">Dark mode: true, notifications: false</pre>
+
+<h2>Booleans from comparisons</h2>
+<p>
+  You rarely type <code>true</code> or <code>false</code> by hand. Most booleans come from a
+  <a href="09-operators.html">comparison operator</a>, which always evaluates to a <code>bool</code>:
+</p>
+
+<pre><code class="rust">fn main() {
+    let age = 16;
+    let can_drive = age &gt;= 18;
+    let is_teen = age &gt;= 13 &amp;&amp; age &lt;= 19;
+
+    println!("Can drive: {can_drive}");
+    println!("Is a teenager: {is_teen}");
+    println!("Exactly 16: {}", age == 16);
+}</code></pre>
+<pre class="output">Can drive: false
+Is a teenager: true
+Exactly 16: true</pre>
+
+<p>Giving a comparison a name like <code>can_drive</code> makes the code read like a sentence. Prefixes such as <code>is_</code>, <code>has_</code> and <code>can_</code> are a common naming convention for booleans.</p>
+
+<h2>Using booleans in if</h2>
+<p>A <code>bool</code> is exactly what an <code>if</code> needs. If it is <code>true</code> the first block runs, otherwise the <code>else</code> block runs. (The full story is in the next lesson, <a href="11-if-else.html">If..Else</a>.)</p>
+
+<pre><code class="rust">fn main() {
+    let is_logged_in = false;
+
+    if is_logged_in {
+        println!("Welcome back!");
+    } else {
+        println!("Please log in.");
+    }
+
+    if !is_logged_in {
+        println!("Redirecting to /login");
+    }
+}</code></pre>
+<pre class="output">Please log in.
+Redirecting to /login</pre>
+
+<h2>Only bool counts as a condition</h2>
+<p>Rust has no "truthy" or "falsy" values. A number, a string, or anything else is <strong>not</strong> automatically converted to <code>bool</code>:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let cart_items = 3;
+    if cart_items {
+        println!("Your cart is not empty");
+    }
+}</code></pre>
+<pre><code>error[E0308]: mismatched types
+  |     if cart_items {
+  |        ^^^^^^^^^^ expected `bool`, found integer</code></pre>
+<p>Say exactly what you mean with a comparison: <code>if cart_items &gt; 0 { ... }</code>.</p>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP quietly converts many values to <code>false</code>: <code>0</code>, <code>""</code>, <code>"0"</code>, <code>[]</code> and <code>null</code>.
+  Rust refuses to guess, so bugs like the string <code>"0"</code> silently counting as <code>false</code> cannot happen.
+  <pre><code class="php">&lt;?php
+$cartItems = 3;
+if ($cartItems) {             // truthy: works in PHP
+    echo "Not empty\n";
+}
+echo true;                    // prints "1"
+echo false;                   // prints "" (nothing)</code></pre>
+  In Rust you always write the comparison (<code>cart_items &gt; 0</code>), and printing a <code>bool</code> shows the words <code>true</code> / <code>false</code>.
+</div>
+
+<div class="note">
+  <strong>bool to number</strong>
+  If you ever need a number, <code>as</code> converts it: <code>true as i32</code> is <code>1</code> and <code>false as i32</code> is <code>0</code>.
+  The opposite direction (<code>1 as bool</code>) is not allowed — use a comparison like <code>n != 0</code>.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    It is <code>24</code> degrees and not raining. Create a boolean <code>good_for_walk</code> that is <code>true</code> when the
+    temperature is between 18 and 28 (inclusive) <strong>and</strong> it is not raining. Print it, then use it in an
+    <code>if</code> to print a suggestion.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let temperature = 24;
+    let is_raining = false;
+
+    let good_for_walk = temperature &gt;= 18 &amp;&amp; temperature &lt;= 28 &amp;&amp; !is_raining;
+    println!("Good for a walk: {good_for_walk}");
+
+    if good_for_walk {
+        println!("Go outside!");
+    } else {
+        println!("Stay in and learn Rust.");
+    }
+}</code></pre>
+<pre class="output">Good for a walk: true
+Go outside!</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
