@@ -3,7 +3,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::models::{Post, User};
+use crate::models::{Post, PostPolicy, User};
 
 #[laravel::input(fills = Post)]
 #[validate(authenticated)]
@@ -30,6 +30,14 @@ pub async fn store(
     Valid(input): Valid<NewPost>,
 ) -> laravel::Result<Redirect> {
     create!(Post { user: &user, ..input }).await?;
+
+    Ok(redirect!(index))
+}
+
+pub async fn destroy(user: Authenticated<User>, post: Post) -> laravel::Result<Redirect> {
+    user.authorize(PostPolicy::delete, &post).await?;
+
+    post.delete().await?;
 
     Ok(redirect!(index))
 }

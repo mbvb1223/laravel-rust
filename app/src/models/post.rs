@@ -1,3 +1,4 @@
+use laravel::auth::policy;
 use laravel::model::{BelongsTo, model};
 use laravel::time::Timestamp;
 
@@ -14,4 +15,13 @@ pub struct Post {
 
     #[belongs_to]
     pub user: BelongsTo<User>,
+}
+
+pub struct PostPolicy;
+
+#[policy]
+impl PostPolicy {
+    pub fn delete(user: &User, post: &Post) -> bool {
+        user.id == post.user_id
+    }
 }
