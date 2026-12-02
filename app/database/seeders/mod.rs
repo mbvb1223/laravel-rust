@@ -7,19 +7,21 @@ use crate::models::{Post, User};
 pub async fn database() -> laravel::Result<()> {
     // User::factory().count(10).create().await?;
 
-    create!(User::factory() {
+    let user = create!(User::factory() {
         name: "Test User",
         email: "test@example.com",
     })
     .await?;
 
     create!(Post {
+        user: &user,
         title: "Hello Rust",
         body: "First post from the seeder.",
     })
     .await?;
 
     create!(Post {
+        user: &user,
         title: "Second post",
         body: "Laravel for Rust feels like Laravel.",
     })

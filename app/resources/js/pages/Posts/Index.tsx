@@ -4,6 +4,7 @@ interface Post {
     id: number;
     title: string;
     body: string;
+    user: { name: string };
 }
 
 interface Props {
@@ -40,6 +41,7 @@ export default function Index({ posts }: Props) {
             {posts.map((post) => (
                 <article key={post.id}>
                     <h2 className="text-lg font-medium">{post.title}</h2>
+                    <p className="text-sm text-[#706f6c]">by {post.user.name}</p>
                     <p className="text-[#706f6c]">{post.body}</p>
                 </article>
             ))}

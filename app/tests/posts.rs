@@ -5,7 +5,10 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn the_posts_page_lists_posts(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
     create!(Post {
+        user: &user,
         title: "Hello Rust",
         body: "First post.",
     })
