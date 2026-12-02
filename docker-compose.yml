@@ -1,6 +1,11 @@
 name: laravel-rust
 
 services:
+  app:
+    build: docker/dev
+    volumes:
+      - .:/workspace
+
   postgres:
     image: postgres:18-alpine
     environment:
