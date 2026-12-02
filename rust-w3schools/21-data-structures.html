@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>21. Rust Data Structures · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="data-structures">
+<main>
+<h1>Rust Data Structures</h1>
+<p class="lead">A quick tour of the ways Rust groups many values together, before each one gets its own lesson.</p>
+
+<h2>Overview</h2>
+<p>So far every variable held one value. To store many values, Rust gives you several building blocks, each with a clear purpose:</p>
+<table>
+  <tr><th>Structure</th><th>Holds</th><th>Size</th><th>Looks like</th><th>Lesson</th></tr>
+  <tr><td>Array</td><td>Values of the same type</td><td>Fixed</td><td><code>[10, 20, 30]</code></td><td><a href="22-arrays.html">22. Arrays</a></td></tr>
+  <tr><td>Vector <code>Vec</code></td><td>Values of the same type</td><td>Grows and shrinks</td><td><code>vec![10, 20, 30]</code></td><td><a href="23-vectors.html">23. Vectors</a></td></tr>
+  <tr><td>Tuple</td><td>Values of different types</td><td>Fixed</td><td><code>("Khien", 30, true)</code></td><td><a href="24-tuples.html">24. Tuples</a></td></tr>
+  <tr><td>HashMap</td><td>Key → value pairs</td><td>Grows and shrinks</td><td><code>map.insert("Lan", 9)</code></td><td><a href="25-hashmap.html">25. HashMap</a></td></tr>
+  <tr><td>Struct</td><td>Named fields, your own type</td><td>Fixed</td><td><code>User { name, age }</code></td><td><a href="26-structs.html">26. Structs</a></td></tr>
+  <tr><td>Enum</td><td>One of several variants</td><td>—</td><td><code>Status::Paid</code></td><td><a href="27-enums.html">27. Enums</a></td></tr>
+</table>
+<p>This lesson shows the first four in action. Structs and enums let you define your own types — they get their own lessons.</p>
+
+<h2>Arrays</h2>
+<p>An array is a <strong>fixed-size</strong> list where every element has the same type. Read an element by its index, starting at <code>0</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let days = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+    println!("First day: {}", days[0]);
+    println!("Last day: {}", days[4]);
+    println!("Number of days: {}", days.len());
+}</code></pre>
+<pre class="output">First day: Mon
+Last day: Fri
+Number of days: 5</pre>
+
+<p>You cannot add or remove elements from an array — its length is part of its type.</p>
+
+<h2>Vectors</h2>
+<p>A vector is like an array that can <strong>grow and shrink</strong>. Create one with the <code>vec!</code> macro, and add to it with <code>.push()</code> (the vector must be <code>mut</code>):</p>
+
+<pre><code class="rust">fn main() {
+    let mut cart = vec!["apple", "bread"];
+    cart.push("coffee");
+    println!("First item: {}", cart[0]);
+    println!("Third item: {}", cart[2]);
+    println!("Items in cart: {}", cart.len());
+}</code></pre>
+<pre class="output">First item: apple
+Third item: coffee
+Items in cart: 3</pre>
+
+<h2>Tuples</h2>
+<p>A tuple groups a fixed number of values that can have <strong>different types</strong>. Access the parts with a dot and a number:</p>
+
+<pre><code class="rust">fn main() {
+    let person = ("Khien", 30, true);
+    println!("Name: {}", person.0);
+    println!("Age: {}", person.1);
+    println!("Developer: {}", person.2);
+}</code></pre>
+<pre class="output">Name: Khien
+Age: 30
+Developer: true</pre>
+
+<h2>HashMap</h2>
+<p>A <code>HashMap</code> stores <strong>key → value</strong> pairs and finds a value by its key. It is not loaded automatically, so you import it with <code>use</code> at the top of the file:</p>
+
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let mut capitals = HashMap::new();
+    capitals.insert("Vietnam", "Hanoi");
+    capitals.insert("Japan", "Tokyo");
+    capitals.insert("France", "Paris");
+    println!("Capital of Vietnam: {}", capitals["Vietnam"]);
+    println!("Countries stored: {}", capitals.len());
+}</code></pre>
+<pre class="output">Capital of Vietnam: Hanoi
+Countries stored: 3</pre>
+
+<div class="warn">
+  <strong>Missing keys and indexes crash</strong>
+  <code>capitals["Laos"]</code> or <code>cart[10]</code> would stop the program with a <em>panic</em> because the key or
+  index does not exist. The <a href="23-vectors.html">Vectors</a> and <a href="25-hashmap.html">HashMap</a> lessons show
+  the safe way to look things up.
+</div>
+
+<h2>Printing a whole collection</h2>
+<p>
+  <code>{}</code> only works for simple values like numbers and strings. To print a whole array, vector, or tuple, use
+  the <strong>debug</strong> placeholder <code>{:?}</code> you met in <a href="04-output.html">Output</a>:
+</p>
+
+<pre><code class="rust">fn main() {
+    let numbers = [1, 2, 3];
+    let names = vec!["An", "Binh"];
+    let point = (10, 20);
+    println!("{:?}", numbers);
+    println!("{:?}", names);
+    println!("{:?}", point);
+}</code></pre>
+<pre class="output">[1, 2, 3]
+["An", "Binh"]
+(10, 20)</pre>
+
+<h2>Data structures and ownership</h2>
+<p>
+  Everything from <a href="19-ownership.html">Ownership</a> and <a href="20-borrowing.html">Borrowing</a> applies here.
+  A <code>Vec</code> or <code>HashMap</code> owns its data on the heap, just like a <code>String</code>, so assigning it
+  or passing it to a function <strong>moves</strong> it. Arrays and tuples made only of Copy values (numbers,
+  <code>bool</code>, <code>char</code>, <code>&amp;str</code>) are copied. To let a function read a vector, lend it with <code>&amp;</code>:
+</p>
+
+<pre><code class="rust">fn total(prices: &amp;Vec&lt;i32&gt;) -&gt; i32 {
+    let mut sum = 0;
+    for price in prices {
+        sum += price;
+    }
+    sum
+}
+
+fn main() {
+    let prices = vec![25, 40, 15];
+    println!("Total: {}", total(&amp;prices));
+    println!("Still mine: {:?}", prices);
+}</code></pre>
+<pre class="output">Total: 80
+Still mine: [25, 40, 15]</pre>
+
+<p><code>Vec&lt;i32&gt;</code> is the type "vector of <code>i32</code>" — you will see this <code>&lt;...&gt;</code> notation a lot in the next lessons.</p>
+
+<h2>Which one should I use?</h2>
+<table>
+  <tr><th>You need…</th><th>Use</th><th>Example</th></tr>
+  <tr><td>A list whose size never changes</td><td>Array</td><td>Days of the week, RGB colour <code>[255, 128, 0]</code></td></tr>
+  <tr><td>A list that grows or shrinks</td><td>Vector</td><td>Items in a cart, rows loaded from a database</td></tr>
+  <tr><td>A few values of different types kept together</td><td>Tuple</td><td>Returning <code>(min, max)</code> from a function</td></tr>
+  <tr><td>Fast lookup by a key</td><td>HashMap</td><td>Word counts, settings by name</td></tr>
+  <tr><td>A "thing" with named fields</td><td>Struct</td><td>A <code>User</code> with name, email, and age</td></tr>
+  <tr><td>A value that is one of a fixed set of options</td><td>Enum</td><td>Order status: Pending, Paid, Shipped</td></tr>
+</table>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP has one <code>array</code> type that does everything. Rust splits those jobs into separate types, so the compiler always knows what shape your data has:
+  <pre><code class="php">&lt;?php
+$days   = ["Mon", "Tue", "Wed"];              // Rust: array or Vec
+$scores = ["An" =&gt; 9, "Binh" =&gt; 7];           // Rust: HashMap
+$person = ["Khien", 30, true];                // Rust: tuple
+$user   = ["name" =&gt; "Khien", "age" =&gt; 30];   // Rust: struct</code></pre>
+  A Laravel <code>Collection</code> maps most closely to <code>Vec</code>, an Eloquent model's attributes to a struct,
+  and a PHP 8.1 <code>enum</code> to a Rust enum (Rust enums are more powerful, as you will see).
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> Create a vector with three cities, add a fourth with <code>.push()</code>, then print the first city, the last city, and how many cities there are.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut cities = vec!["Hanoi", "Hue", "Da Nang"];
+    cities.push("Saigon");
+    println!("First: {}", cities[0]);
+    println!("Last: {}", cities[cities.len() - 1]);
+    println!("Count: {}", cities.len());
+}</code></pre>
+<pre class="output">First: Hanoi
+Last: Saigon
+Count: 4</pre>
+  </details>
+
+  <p><strong>2.</strong> Create a <code>HashMap</code> of three drinks and their prices in VND. Print the price of one drink and the number of drinks on the menu.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let mut menu = HashMap::new();
+    menu.insert("coffee", 25000);
+    menu.insert("tea", 15000);
+    menu.insert("juice", 30000);
+    println!("Coffee costs {} VND", menu["coffee"]);
+    println!("Drinks on the menu: {}", menu.len());
+}</code></pre>
+<pre class="output">Coffee costs 25000 VND
+Drinks on the menu: 3</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
