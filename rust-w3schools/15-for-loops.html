@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15. Rust For Loops · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="for-loops">
+<main>
+<h1>Rust For Loops</h1>
+<p class="lead">Loop over a range of numbers or the items of a collection — no manual counter, no off-by-one surprises.</p>
+
+<h2>The for loop</h2>
+<p>When you know what you want to go through — "the numbers 1 to 5", "every item in this list" — use <code>for</code>:</p>
+
+<pre><code class="rust">fn main() {
+    for i in 1..6 {
+        println!("Row {i}");
+    }
+}</code></pre>
+<pre class="output">Row 1
+Row 2
+Row 3
+Row 4
+Row 5</pre>
+
+<ul>
+  <li><code>1..6</code> is a <strong>range</strong>: it starts at 1 and stops <em>before</em> 6.</li>
+  <li><code>i</code> is created by the loop and gets the next value every round. You don't declare it, make it <code>mut</code>, or increment it.</li>
+</ul>
+
+<h2>Inclusive ranges</h2>
+<p>Add <code>=</code> to include the last number:</p>
+
+<pre><code class="rust">fn main() {
+    for page in 1..=3 {
+        println!("Loading page {page} of 3");
+    }
+}</code></pre>
+<pre class="output">Loading page 1 of 3
+Loading page 2 of 3
+Loading page 3 of 3</pre>
+
+<table>
+  <tr><th>Range</th><th>Values</th><th>Read it as</th></tr>
+  <tr><td><code>0..4</code></td><td>0, 1, 2, 3</td><td>from 0 up to (not including) 4</td></tr>
+  <tr><td><code>0..=4</code></td><td>0, 1, 2, 3, 4</td><td>from 0 up to and including 4</td></tr>
+</table>
+
+<p>If you don't need the counter at all, name it <code>_</code>. Otherwise the compiler warns about an unused variable:</p>
+
+<pre><code class="rust">fn main() {
+    for _ in 0..3 {
+        println!("Hip hip hooray!");
+    }
+}</code></pre>
+<pre class="output">Hip hip hooray!
+Hip hip hooray!
+Hip hip hooray!</pre>
+
+<h2>Counting backwards and in steps</h2>
+<p><code>.rev()</code> reverses a range and <code>.step_by(n)</code> skips ahead <code>n</code> at a time. Wrap the range in parentheses first:</p>
+
+<pre><code class="rust">fn main() {
+    for n in (1..=3).rev() {
+        println!("{n}...");
+    }
+
+    for minute in (0..60).step_by(15) {
+        println!("Reminder at :{minute}");
+    }
+}</code></pre>
+<pre class="output">3...
+2...
+1...
+Reminder at :0
+Reminder at :15
+Reminder at :30
+Reminder at :45</pre>
+
+<h2>Looping over a collection</h2>
+<p>
+  <code>for</code> also walks through every item of a collection. Arrays get their own lesson
+  (<a href="22-arrays.html">Arrays</a>); for now, an array is just a fixed list of values in square brackets:
+</p>
+
+<pre><code class="rust">fn main() {
+    let languages = ["PHP", "Rust", "Go"];
+
+    for lang in languages {
+        println!("I know {lang}");
+    }
+
+    for (i, lang) in languages.iter().enumerate() {
+        println!("{}. {lang}", i + 1);
+    }
+}</code></pre>
+<pre class="output">I know PHP
+I know Rust
+I know Go
+1. PHP
+2. Rust
+3. Go</pre>
+<p><code>.iter().enumerate()</code> gives you a pair on every round: the <strong>index</strong> (starting at 0) and the item. <code>(i, lang)</code> unpacks that pair into two variables — more about this in <a href="24-tuples.html">Tuples</a>.</p>
+
+<h2>break and continue</h2>
+<p>Both work in <code>for</code> exactly as in <a href="14-while-loops.html">while loops</a>:</p>
+
+<pre><code class="rust">fn main() {
+    for n in 1..=10 {
+        if n == 3 {
+            continue;
+        }
+        if n == 7 {
+            break;
+        }
+        print!("{n} ");
+    }
+    println!();
+}</code></pre>
+<pre class="output">1 2 4 5 6</pre>
+<p><code>3</code> is skipped by <code>continue</code>, and <code>break</code> stops the loop at <code>7</code>, so 7–10 never print.</p>
+
+<h3>Loop labels</h3>
+<p>
+  In nested loops, <code>break</code> only leaves the innermost loop. To break out of an outer loop, give it a
+  <strong>label</strong> (a name starting with <code>'</code>) and use <code>break 'label</code>:
+</p>
+
+<pre><code class="rust">fn main() {
+    'rows: for row in 1..=3 {
+        for col in 1..=3 {
+            if row * col == 4 {
+                println!("Found 4 at row {row}, col {col}");
+                break 'rows;
+            }
+            println!("row {row}, col {col}: {}", row * col);
+        }
+    }
+}</code></pre>
+<pre class="output">row 1, col 1: 1
+row 1, col 2: 2
+row 1, col 3: 3
+row 2, col 1: 2
+Found 4 at row 2, col 2</pre>
+<p>Labels work with <code>continue 'label</code> too, and with <code>loop</code> and <code>while</code>.</p>
+
+<h2>Which loop should I use?</h2>
+<table>
+  <tr><th>Loop</th><th>Use it when…</th></tr>
+  <tr><td><code>loop</code></td><td>You don't know how many rounds you need and will <code>break</code> yourself (can return a value)</td></tr>
+  <tr><td><code>while</code></td><td>You repeat as long as a condition holds, checked before each round</td></tr>
+  <tr><td><code>for</code></td><td>You go through a known range or collection — the most common choice</td></tr>
+</table>
+<p>In all three: <code>break</code> stops the loop, <code>continue</code> skips to the next round.</p>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  Rust has no C-style <code>for (init; condition; step)</code>. Every <code>for</code> is a <code>foreach</code> over something:
+  <table>
+    <tr><th>PHP</th><th>Rust</th></tr>
+    <tr><td><code>for ($i = 1; $i &lt;= 5; $i++)</code></td><td><code>for i in 1..=5</code></td></tr>
+    <tr><td><code>for ($i = 5; $i &gt;= 1; $i--)</code></td><td><code>for i in (1..=5).rev()</code></td></tr>
+    <tr><td><code>for ($i = 0; $i &lt;= 10; $i += 2)</code></td><td><code>for i in (0..=10).step_by(2)</code></td></tr>
+    <tr><td><code>foreach ($langs as $lang)</code></td><td><code>for lang in langs</code></td></tr>
+    <tr><td><code>foreach ($langs as $i =&gt; $lang)</code></td><td><code>for (i, lang) in langs.iter().enumerate()</code></td></tr>
+    <tr><td><code>break 2;</code></td><td><code>break 'outer;</code></td></tr>
+  </table>
+  <pre><code class="php">&lt;?php
+$languages = ['PHP', 'Rust', 'Go'];
+foreach ($languages as $i =&gt; $lang) {
+    echo ($i + 1) . ". $lang\n";
+}</code></pre>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> FizzBuzz: for the numbers 1 to 15, print <code>"FizzBuzz"</code> if the number is divisible by both 3
+    and 5, <code>"Fizz"</code> if only by 3, <code>"Buzz"</code> if only by 5, and the number itself otherwise.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    for n in 1..=15 {
+        if n % 15 == 0 {
+            println!("FizzBuzz");
+        } else if n % 3 == 0 {
+            println!("Fizz");
+        } else if n % 5 == 0 {
+            println!("Buzz");
+        } else {
+            println!("{n}");
+        }
+    }
+}</code></pre>
+<pre class="output">1
+2
+Fizz
+4
+Buzz
+Fizz
+7
+8
+Fizz
+Buzz
+11
+Fizz
+13
+14
+FizzBuzz</pre>
+  </details>
+
+  <p><strong>2.</strong> Add up all even numbers from 2 to 20 (inclusive) using a <code>for</code> loop with <code>step_by</code>.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut sum = 0;
+    for n in (2..=20).step_by(2) {
+        sum += n;
+    }
+    println!("Sum of even numbers 2..=20: {sum}");
+}</code></pre>
+<pre class="output">Sum of even numbers 2..=20: 110</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

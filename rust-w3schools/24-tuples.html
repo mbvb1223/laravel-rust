@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>24. Rust Tuples · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="tuples">
+<main>
+<h1>Rust Tuples</h1>
+<p class="lead">A tuple groups a few values of different types into one value.</p>
+
+<h2>Create a Tuple</h2>
+<p>
+  Arrays and vectors hold many values of the <em>same</em> type. A <strong>tuple</strong> holds a fixed number of
+  values that can each have a <em>different</em> type. Write the values inside parentheses, separated by commas:
+</p>
+
+<pre><code class="rust">fn main() {
+    let user = ("Khien", 30, true);
+    let point: (f64, f64) = (10.5, -3.0);
+
+    println!("{:?}", user);
+    println!("{:?}", point);
+}</code></pre>
+<pre class="output">("Khien", 30, true)
+(10.5, -3.0)</pre>
+
+<p>
+  The type of <code>user</code> is <code>(&amp;str, i32, bool)</code>. The length and the type of each position are
+  fixed: you cannot add a fourth value later. Like arrays, tuples are printed with <code>{:?}</code>.
+</p>
+
+<h2>Access Tuple Values</h2>
+<p>Use a dot followed by the position number. The first value is <code>.0</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let user = ("Khien", 30, true);
+
+    println!("Name: {}", user.0);
+    println!("Age: {}", user.1);
+    println!("Active: {}", user.2);
+}</code></pre>
+<pre class="output">Name: Khien
+Age: 30
+Active: true</pre>
+
+<div class="note">
+  <strong>Dot, not brackets</strong>
+  Tuples use <code>user.0</code>, not <code>user[0]</code>. Each position can have a different type, so the position
+  must be a fixed number written in the code — you cannot loop over a tuple with a variable index.
+</div>
+
+<h2>Change Tuple Values</h2>
+<p>With <code>mut</code> you can replace a value, as long as the new value has the same type:</p>
+
+<pre><code class="rust">fn main() {
+    let mut user = ("Khien", 30, true);
+    user.1 = 31;
+
+    println!("{:?}", user);
+}</code></pre>
+<pre class="output">("Khien", 31, true)</pre>
+
+<h2>Unpack a Tuple</h2>
+<p>
+  Putting values into a tuple is called <em>packing</em>. Taking them out into separate variables is
+  <em>unpacking</em> (or <em>destructuring</em>). Write a tuple of variable names on the left side of <code>let</code>:
+</p>
+
+<pre><code class="rust">fn main() {
+    let user = ("Khien", 30, true);
+    let (name, age, active) = user;
+
+    println!("{} is {} years old (active: {})", name, age, active);
+}</code></pre>
+<pre class="output">Khien is 30 years old (active: true)</pre>
+
+<p>Use <code>_</code> for any value you do not need. Rust will not warn about it being unused:</p>
+
+<pre><code class="rust">fn main() {
+    let user = ("Khien", 30, true);
+    let (name, _, _) = user;
+
+    println!("Hello, {}!", name);
+}</code></pre>
+<pre class="output">Hello, Khien!</pre>
+
+<h2>Return a Tuple from a Function</h2>
+<p>
+  A <a href="16-functions.html">function</a> can return only one value — but that value can be a tuple. This is the
+  usual way to return several results at once:
+</p>
+
+<pre><code class="rust">fn divide(a: i32, b: i32) -&gt; (i32, i32) {
+    (a / b, a % b)
+}
+
+fn main() {
+    let (quotient, remainder) = divide(17, 5);
+    println!("17 / 5 = {} remainder {}", quotient, remainder);
+
+    let result = divide(9, 4);
+    println!("9 / 4 = {} remainder {}", result.0, result.1);
+}</code></pre>
+<pre class="output">17 / 5 = 3 remainder 2
+9 / 4 = 2 remainder 1</pre>
+
+<p>You can unpack the result right away, or keep the whole tuple and use <code>.0</code> and <code>.1</code>.</p>
+
+<h2>Tuples Inside Collections</h2>
+<p>Tuples are often stored in a vector to keep pairs of related values together. You can unpack them directly in the <code>for</code> loop:</p>
+
+<pre><code class="rust">fn main() {
+    let results = vec![("Alice", 92), ("Bob", 78), ("Chi", 85)];
+
+    for (name, score) in &amp;results {
+        println!("{}: {}", name, score);
+    }
+}</code></pre>
+<pre class="output">Alice: 92
+Bob: 78
+Chi: 85</pre>
+
+<div class="note">
+  <strong>The empty tuple</strong>
+  <code>()</code> is a tuple with no values, called the <em>unit</em> type. A function without
+  <code>-&gt;</code> actually returns <code>()</code>. You will see it in compiler messages like
+  <code>expected (), found i32</code>.
+</div>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP has no tuple type; you return a small array and unpack it with <code>[...] =</code>:
+  <pre><code class="php">&lt;?php
+function divide(int $a, int $b): array {
+    return [intdiv($a, $b), $a % $b];
+}
+
+[$quotient, $remainder] = divide(17, 5);</code></pre>
+  Rust tuples work the same way, but the compiler knows the exact shape: <code>(i32, i32)</code> is "exactly two
+  integers", while PHP's <code>array</code> return type could be anything. A typo like <code>result.2</code> is a
+  compile error, not a run-time <code>Undefined array key</code> warning.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Write a function <code>rectangle(width: u32, height: u32) -&gt; (u32, u32)</code> that returns
+    the area and the perimeter. Unpack the result in <code>main</code> and print both.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn rectangle(width: u32, height: u32) -&gt; (u32, u32) {
+    let area = width * height;
+    let perimeter = 2 * (width + height);
+    (area, perimeter)
+}
+
+fn main() {
+    let (area, perimeter) = rectangle(4, 3);
+    println!("Area: {}", area);
+    println!("Perimeter: {}", perimeter);
+}</code></pre>
+<pre class="output">Area: 12
+Perimeter: 14</pre>
+  </details>
+
+  <p><strong>2.</strong> Given <code>let pair = (1, "one");</code>, create a new tuple with the two values swapped and print it with <code>{:?}</code>.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let pair = (1, "one");
+    let swapped = (pair.1, pair.0);
+
+    println!("{:?}", swapped);
+}</code></pre>
+<pre class="output">("one", 1)</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

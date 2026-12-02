@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5. Rust Comments · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="comments">
+<main>
+<h1>Rust Comments</h1>
+<p class="lead">Leave notes in your code with single-line and multi-line comments, and meet doc comments.</p>
+
+<h2>What comments are for</h2>
+<p>
+  A comment is text the compiler ignores. Use comments to explain <em>why</em> code does something, or to switch
+  a line off temporarily while testing. Rust has two kinds of ordinary comments: single-line and multi-line.
+</p>
+
+<h2>Single-line comments: <code>//</code></h2>
+<p>Everything from <code>//</code> to the end of that line is ignored. A comment can sit on its own line or after code:</p>
+<pre><code class="rust">fn main() {
+    // Greet the user before showing the menu
+    println!("Welcome back!");
+    println!("1) New order"); // the menu has only one option for now
+}</code></pre>
+<pre class="output">Welcome back!
+1) New order</pre>
+
+<h3>Commenting out code</h3>
+<p>Put <code>//</code> in front of a line to stop it from running without deleting it:</p>
+<pre><code class="rust">fn main() {
+    println!("Step 1: validate");
+    // println!("Step 2: send email");
+    println!("Step 3: save");
+}</code></pre>
+<pre class="output">Step 1: validate
+Step 3: save</pre>
+
+<h2>Multi-line comments: <code>/* */</code></h2>
+<p>Everything between <code>/*</code> and <code>*/</code> is ignored, even across many lines:</p>
+<pre><code class="rust">fn main() {
+    /* Shipping is a flat fee for now.
+       Later it will depend on the weight
+       and the destination of the parcel. */
+    println!("Shipping: 30000 VND");
+}</code></pre>
+<pre class="output">Shipping: 30000 VND</pre>
+<p>Because it has a clear end, a block comment can also sit in the middle of a line:</p>
+<pre><code class="rust">fn main() {
+    println!("Total: {}", 100 /* price */ + 8 /* tax */);
+}</code></pre>
+<pre class="output">Total: 108</pre>
+
+<h3>Block comments can be nested</h3>
+<p>
+  Unlike PHP and C, Rust lets you put a block comment inside another one. That makes it safe to comment out a chunk
+  of code that already contains a <code>/* */</code> comment:
+</p>
+<pre><code class="rust">fn main() {
+    /*
+    println!("A");
+    /* B is disabled until the bug is fixed */
+    println!("B");
+    */
+    println!("C");
+}</code></pre>
+<pre class="output">C</pre>
+
+<h2>Single or multi-line?</h2>
+<p>
+  Both work, so it is partly personal preference. In practice, Rust code uses <code>//</code> almost everywhere — even
+  for comments that span several lines, each line starts with <code>//</code>. <code>/* */</code> is handy for quickly
+  disabling a block of code or for a short note inside a line.
+</p>
+<div class="note">
+  <strong>Text inside a string is not a comment</strong>
+  <code>println!("// not a comment");</code> prints <code>// not a comment</code> — comment markers only count outside
+  of string quotes.
+</div>
+
+<h2>Doc comments: <code>///</code></h2>
+<p>
+  A comment with <strong>three</strong> slashes is a <em>documentation comment</em>. It describes the item right below it
+  (a function, struct, and so on). Tools like <code>cargo doc</code> turn these into HTML documentation, and editors show
+  them when you hover over the name. You will write functions in the <a href="16-functions.html">Functions</a> lesson.
+</p>
+<pre><code class="rust">/// Returns the number of seconds in the given number of minutes.
+fn to_seconds(minutes: u32) -&gt; u32 {
+    minutes * 60
+}
+
+fn main() {
+    println!("{}", to_seconds(3));
+}</code></pre>
+<pre class="output">180</pre>
+<div class="warn">
+  <strong>Use <code>//</code> inside functions</strong>
+  A <code>///</code> doc comment above an ordinary statement (like a <code>let</code> line) documents nothing, so the
+  compiler warns: <code>warning: unused doc comment</code>. Keep <code>///</code> for items such as functions.
+</div>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <table>
+    <tr><th>PHP</th><th>Rust</th></tr>
+    <tr><td><code>// comment</code></td><td><code>// comment</code></td></tr>
+    <tr><td><code># comment</code></td><td>Not a comment! <code>#</code> starts an attribute, like <code>#[derive(Debug)]</code></td></tr>
+    <tr><td><code>/* ... */</code> (cannot be nested)</td><td><code>/* ... */</code> (can be nested)</td></tr>
+    <tr><td><code>/** PHPDoc */</code></td><td><code>/// doc comment</code></td></tr>
+  </table>
+  <pre><code class="php">&lt;?php
+/**
+ * Returns the number of seconds in the given number of minutes.
+ */
+function toSeconds(int $minutes): int {
+    return $minutes * 60;
+}</code></pre>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Add a single-line comment that explains the program, then comment out the line that prints
+    <code>DEBUG</code> so it no longer runs.
+  </p>
+<pre><code class="rust">fn main() {
+    println!("Order received");
+    println!("DEBUG: order id = 42");
+    println!("Order shipped");
+}</code></pre>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    // Show the status of a customer's order
+    println!("Order received");
+    // println!("DEBUG: order id = 42");
+    println!("Order shipped");
+}</code></pre>
+<pre class="output">Order received
+Order shipped</pre>
+  </details>
+
+  <p><strong>2.</strong> Disable the first two lines with one block comment, keeping the inner comment as it is.</p>
+<pre><code class="rust">fn main() {
+    println!("Old banner"); /* replaced in v2 */
+    println!("Old footer");
+    println!("New banner");
+}</code></pre>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    /*
+    println!("Old banner"); /* replaced in v2 */
+    println!("Old footer");
+    */
+    println!("New banner");
+}</code></pre>
+<pre class="output">New banner</pre>
+    <p>This only works because Rust allows nested block comments.</p>
+  </details>
+</section>
+</main>
+</body>
+</html>
