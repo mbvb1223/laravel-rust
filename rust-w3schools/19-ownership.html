@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>19. Rust Ownership · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="ownership">
+<main>
+<h1>Rust Ownership</h1>
+<p class="lead">How Rust decides who is responsible for each value, and why assigning a <code>String</code> moves it instead of copying it.</p>
+
+<h2>What is ownership?</h2>
+<p>
+  Every value in Rust has an <strong>owner</strong> — usually the variable that holds it. The owner is responsible for
+  cleaning the value up. When the owner goes out of <a href="17-scope.html">scope</a>, the value is dropped and its
+  memory is freed. There is no garbage collector and no manual <code>free()</code>; the compiler checks all of this
+  before the program runs, so it costs nothing at run time.
+</p>
+
+<h2>The three rules</h2>
+<ol>
+  <li>Each value has an <strong>owner</strong>.</li>
+  <li>There is only <strong>one owner at a time</strong>.</li>
+  <li>When the owner goes out of scope, the value is <strong>dropped</strong>.</li>
+</ol>
+<p>Everything else in this lesson follows from these three rules.</p>
+
+<h2>Stack and heap, in one minute</h2>
+<p>
+  Simple values with a fixed size — <code>i32</code>, <code>f64</code>, <code>bool</code>, <code>char</code> — are stored
+  directly inside the variable. A <code>String</code> can grow, so its text is stored in a separate area called the
+  <strong>heap</strong>. The variable itself only holds a small "handle": a pointer to the text, its length, and its capacity.
+</p>
+<pre>  variable s                 heap
++------------+         +---+---+---+---+---+
+| ptr   -----+-------&gt; | h | e | l | l | o |
+| len   = 5  |         +---+---+---+---+---+
+| cap   = 5  |
++------------+</pre>
+<p>Keep this picture in mind: it explains why numbers and strings behave differently below.</p>
+
+<h2>Moving a value</h2>
+<p>Assigning a <code>String</code> to another variable <strong>moves</strong> ownership. The new variable is now the owner:</p>
+
+<pre><code class="rust">fn main() {
+    let a = String::from("hello");
+    let b = a;
+    println!("{}", b);
+}</code></pre>
+<pre class="output">hello</pre>
+
+<p>After the move, the old variable can no longer be used:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let a = String::from("hello");
+    let b = a;
+    println!("{}", b);
+    println!("{}", a);
+}</code></pre>
+
+<pre><code>error[E0382]: borrow of moved value: `a`
+2 |     let a = String::from("hello");
+  |         - move occurs because `a` has type `String`, which does not implement the `Copy` trait
+3 |     let b = a;
+  |             - value moved here
+4 |     println!("{}", b);
+5 |     println!("{}", a);
+  |                    ^ value borrowed here after move</code></pre>
+
+<p>Why does Rust do this? <code>let b = a;</code> copies only the small handle, not the heap text. Without the move rule you would get this:</p>
+<pre>  a: ptr ---+
+            +---&gt;  "hello"   (on the heap)
+  b: ptr ---+</pre>
+<p>
+  Two owners of the same text. At the end of <code>main</code> both would try to free it — a "double free" bug that
+  crashes C programs. Rule 2 prevents it: after the move, only <code>b</code> owns the text, so it is freed exactly once.
+  And because only the handle was copied, a move is very cheap, no matter how long the string is.
+</p>
+
+<h2>Copy types</h2>
+<p>Simple fixed-size values do not move — they are <strong>copied</strong>, because copying them is as cheap as copying a handle and they own no heap memory:</p>
+
+<pre><code class="rust">fn main() {
+    let a = 10;
+    let b = a;
+    println!("a = {}, b = {}", a, b);
+
+    let c = 'R';
+    let d = c;
+    println!("c = {}, d = {}", c, d);
+}</code></pre>
+<pre class="output">a = 10, b = 10
+c = R, d = R</pre>
+
+<p>
+  Copy types include all integers, floats, <code>bool</code>, <code>char</code>, string literals (<code>&amp;str</code>),
+  and arrays or tuples made only of these. Types that own heap data, like <code>String</code>, are <strong>moved</strong>.
+</p>
+
+<h2>Clone: an explicit deep copy</h2>
+<p>If you really want two independent strings, ask for it with <code>.clone()</code>. It copies the heap text too:</p>
+
+<pre><code class="rust">fn main() {
+    let a = String::from("hello");
+    let mut b = a.clone();
+    b.push_str(" world");
+    println!("a = {}", a);
+    println!("b = {}", b);
+}</code></pre>
+<pre class="output">a = hello
+b = hello world</pre>
+
+<p>
+  Changing <code>b</code> does not affect <code>a</code> — they each own their own text. Cloning costs time and memory
+  for large data, which is why Rust makes you write it explicitly instead of copying behind your back.
+</p>
+
+<h2>Ownership and functions</h2>
+<p>Passing a value to a function works exactly like assignment: a <code>String</code> is <strong>moved</strong> into the parameter.</p>
+
+<pre class="error"><code class="rust">fn print_name(name: String) {
+    println!("Name: {}", name);
+}
+
+fn main() {
+    let user = String::from("Khien");
+    print_name(user);
+    println!("Still here? {}", user);
+}</code></pre>
+
+<pre><code>error[E0382]: borrow of moved value: `user`
+7 |     print_name(user);
+  |                ---- value moved here
+8 |     println!("Still here? {}", user);
+  |                                ^^^^ value borrowed here after move
+note: consider changing this parameter type in function `print_name` to borrow instead if owning the value isn't necessary</code></pre>
+
+<p>
+  <code>name</code> became the owner, and it was dropped when <code>print_name</code> ended. A number passed to a
+  function would simply be copied, and the caller could keep using it.
+</p>
+<p>A function can also give ownership <strong>back</strong> by returning the value:</p>
+
+<pre><code class="rust">fn add_welcome(mut text: String) -&gt; String {
+    text.push_str(", welcome!");
+    text
+}
+
+fn main() {
+    let msg = String::from("Hi Khien");
+    let msg = add_welcome(msg);
+    println!("{}", msg);
+}</code></pre>
+<pre class="output">Hi Khien, welcome!</pre>
+
+<p>
+  <code>mut text</code> makes the parameter changeable inside the function. Ownership goes in, the string is changed,
+  and ownership comes back out. It works, but passing values back and forth just to read or tweak them is clumsy —
+  <a href="20-borrowing.html">Borrowing</a> solves exactly this.
+</p>
+
+<h2>When values are dropped</h2>
+<p>Putting it all together — follow the comments to see who owns what, and when memory is freed:</p>
+
+<pre><code class="rust">fn main() {
+    let a = String::from("one");
+    {
+        let b = String::from("two");
+        println!("{} {}", a, b);
+    } // b goes out of scope: "two" is freed
+    let c = a; // "one" moves from a to c
+    println!("{}", c);
+} // c goes out of scope: "one" is freed (a was moved, so nothing to free for it)</code></pre>
+<pre class="output">one two
+one</pre>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP has two different behaviours for assignment:
+  <pre><code class="php">&lt;?php
+$a = [1, 2, 3];
+$b = $a;         // arrays (and strings) are copied
+$b[] = 4;
+echo count($a);  // 3 — $a is unchanged
+
+$u = new stdClass;
+$u-&gt;name = "Khien";
+$v = $u;         // objects: both variables point to the same object
+$v-&gt;name = "Lan";
+echo $u-&gt;name;   // Lan</code></pre>
+  Rust does neither by default: <code>let b = a;</code> <strong>moves</strong> the value and <code>a</code> is gone.
+  Want PHP's array-copy behaviour? Call <code>.clone()</code>. Want two names for the same value? Use a reference
+  (<a href="20-borrowing.html">next lesson</a>). PHP tracks owners at run time with reference counting; Rust decides
+  everything at compile time.
+</div>
+
+<h2>Why ownership matters</h2>
+<ul>
+  <li><strong>Automatic cleanup</strong> — memory is freed exactly when the owner goes out of scope.</li>
+  <li><strong>No use-after-free or double free</strong> — the compiler rejects code that uses a moved value.</li>
+  <li><strong>No garbage collector</strong> — fast and predictable, with no pauses.</li>
+</ul>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> This program does not compile. Fix it so it prints <code>Rust and Rust</code>.</p>
+<pre class="error"><code class="rust">fn main() {
+    let original = String::from("Rust");
+    let copy = original;
+    println!("{} and {}", original, copy);
+}</code></pre>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let original = String::from("Rust");
+    let copy = original.clone();
+    println!("{} and {}", original, copy);
+}</code></pre>
+<pre class="output">Rust and Rust</pre>
+  </details>
+
+  <p><strong>2.</strong> Write <code>fn exclaim(text: String) -&gt; String</code> that adds <code>!</code> to the text and gives it back. Call it twice on the same string so the program prints <code>Wow!!</code>.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn exclaim(mut text: String) -&gt; String {
+    text.push('!');
+    text
+}
+
+fn main() {
+    let word = String::from("Wow");
+    let word = exclaim(word);
+    let word = exclaim(word);
+    println!("{}", word);
+}</code></pre>
+<pre class="output">Wow!!</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
