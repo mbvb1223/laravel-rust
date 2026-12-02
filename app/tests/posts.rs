@@ -1,5 +1,5 @@
-use app::http::handlers::posts;
-use app::models::Post;
+use app::http::handlers::{posts, sessions};
+use app::models::{Post, User};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -21,8 +21,27 @@ async fn the_posts_page_lists_posts(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn a_post_can_be_created(app: Application) -> laravel::Result<()> {
+async fn guests_are_sent_to_login_instead_of_creating_posts(app: Application) -> laravel::Result<()> {
+    app.get("/posts/create")
+        .await
+        .assert_redirect_to(route!(sessions::create)?);
+
     app.post("/posts")
+        .form([("title", "Hello Rust"), ("body", "First post.")])
+        .await
+        .assert_redirect_to(route!(sessions::create)?);
+
+    app.assert_database_count("posts", 0).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn users_can_create_a_post(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.post("/posts")
+        .acting_as(&user)
         .form([("title", "Hello Rust"), ("body", "First post.")])
         .await
         .assert_redirect_to(route!(posts::index)?);
@@ -34,12 +53,17 @@ async fn a_post_can_be_created(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test]
-async fn a_post_needs_a_title_and_body(app: Application) {
+async fn a_post_needs_a_title_and_body(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
     app.post("/posts")
+        .acting_as(&user)
         .from("/posts/create")
         .form([("title", ""), ("body", "")])
         .await
         .assert_redirect_back_with_errors(&["title", "body"]);
 
     app.assert_database_count("posts", 0).await;
+
+    Ok(())
 }

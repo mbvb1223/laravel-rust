@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 
 interface Post {
     id: number;
@@ -10,14 +10,32 @@ interface Props {
     posts: Post[];
 }
 
+interface SharedProps {
+    auth: { user: { name: string } | null };
+    [key: string]: unknown;
+}
+
 export default function Index({ posts }: Props) {
+    const { user } = usePage<SharedProps>().props.auth;
+
     return (
         <main className="mx-auto max-w-2xl space-y-6 px-6 py-12 text-[#1b1b18]">
             <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-medium">Posts</h1>
-                <Link href="/posts/create" className="underline">
-                    New post
-                </Link>
+                {user ? (
+                    <div className="flex gap-4">
+                        <Link href="/posts/create" className="underline">
+                            New post
+                        </Link>
+                        <Link href="/logout" method="post" as="button" className="underline">
+                            Log out {user.name}
+                        </Link>
+                    </div>
+                ) : (
+                    <Link href="/login" className="underline">
+                        Log in
+                    </Link>
+                )}
             </div>
             {posts.map((post) => (
                 <article key={post.id}>

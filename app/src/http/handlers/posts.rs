@@ -5,7 +5,7 @@ use laravel::prelude::*;
 use crate::models::Post;
 
 #[laravel::input(fills = Post)]
-#[validate(anyone)]
+#[validate(authenticated)]
 pub struct NewPost {
     #[validate(required, max_length(255))]
     pub title: String,
@@ -13,6 +13,7 @@ pub struct NewPost {
     pub body: String,
 }
 
+#[laravel::auth::page(home)]
 pub async fn index() -> laravel::Result<Page> {
     let posts = Post::all().await?;
 
