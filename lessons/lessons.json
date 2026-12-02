@@ -1,0 +1,102 @@
+{
+  "title": { "vi": "Học Laravel for Rust", "en": "Learning Laravel for Rust" },
+  "sections": [
+    {
+      "title": { "vi": "Môi trường", "en": "Environment" },
+      "lessons": [
+        { "id": "01-docker-postgres", "done": true, "title": { "vi": "Postgres bằng Docker Compose", "en": "Postgres with Docker Compose" } },
+        { "id": "02-image-dev", "done": true, "title": { "vi": "Image dev có Rust, Node, Laravel CLI", "en": "Dev image with Rust, Node, Laravel CLI" } },
+        { "id": "03-tao-app", "done": true, "title": { "vi": "Tạo app bằng laravel new", "en": "Create the app with laravel new" } },
+        { "id": "04-noi-postgres", "done": true, "title": { "vi": "Nối app vào Postgres, chạy migrate", "en": "Connect the app to Postgres, run migrate" } },
+        { "id": "05-cache-cargo", "done": true, "title": { "vi": "Cache Cargo bằng volume", "en": "Cache Cargo with volumes" } },
+        { "id": "06-laravel-dev", "done": true, "title": { "vi": "Chạy laravel dev trong container", "en": "Run laravel dev in the container" } }
+      ]
+    },
+    {
+      "title": { "vi": "Cơ bản", "en": "Basics" },
+      "lessons": [
+        { "id": "07-route-dau-tien", "done": true, "title": { "vi": "Route đầu tiên", "en": "Your first route" } },
+        { "id": "08-handler", "done": true, "title": { "vi": "Handler", "en": "Handlers" } },
+        { "id": "09-inertia-page", "done": true, "title": { "vi": "Trang React qua Inertia", "en": "A React page with Inertia" } },
+        { "id": "10-test-va-ci", "done": true, "title": { "vi": "Feature test, CI, fmt, clippy", "en": "Feature tests, CI, fmt, clippy" } }
+      ]
+    },
+    {
+      "title": { "vi": "Database và form", "en": "Database and forms" },
+      "lessons": [
+        { "id": "11-migration-model", "done": true, "title": { "vi": "Migration và model", "en": "Migrations and models" } },
+        { "id": "12-danh-sach-seeder", "done": true, "title": { "vi": "Trang danh sách và seeder", "en": "List page and seeder" } },
+        { "id": "13-form-validation", "done": true, "title": { "vi": "Form tạo bài và validation", "en": "Create form and validation" } }
+      ]
+    },
+    {
+      "title": { "vi": "Đăng nhập và phân quyền", "en": "Authentication and authorization" },
+      "lessons": [
+        { "id": "14-dang-nhap", "done": true, "title": { "vi": "Đăng nhập, đăng xuất", "en": "Log in, log out" } },
+        { "id": "15-belongs-to", "done": true, "title": { "vi": "Quan hệ belongs_to", "en": "The belongs_to relationship" } },
+        { "id": "16-policy-xoa-bai", "done": true, "title": { "vi": "Policy, xoá bài", "en": "Policies, deleting posts" } }
+      ]
+    },
+    {
+      "title": { "vi": "CRUD đầy đủ", "en": "Full CRUD" },
+      "lessons": [
+        { "id": "17-sua-bai", "title": { "vi": "Sửa bài (update!, PUT)", "en": "Editing posts (update!, PUT)" } },
+        { "id": "18-trang-chi-tiet", "title": { "vi": "Trang chi tiết, sinh URL bằng route!", "en": "Detail page, URLs with route!" } },
+        { "id": "19-query-builder", "title": { "vi": "Query builder: tìm kiếm, sắp xếp", "en": "Query builder: search and ordering" } },
+        { "id": "20-phan-trang", "title": { "vi": "Phân trang", "en": "Pagination" } }
+      ]
+    },
+    {
+      "title": { "vi": "Người dùng và request", "en": "Users and requests" },
+      "lessons": [
+        { "id": "21-dang-ky", "title": { "vi": "Đăng ký tài khoản, hash password", "en": "Registration, password hashing" } },
+        { "id": "22-session-flash", "title": { "vi": "Session và flash message", "en": "Session and flash messages" } },
+        { "id": "23-middleware", "title": { "vi": "Tự viết middleware", "en": "Writing middleware" } }
+      ]
+    },
+    {
+      "title": { "vi": "Dữ liệu nâng cao", "en": "More data" },
+      "lessons": [
+        { "id": "24-comments", "title": { "vi": "Comments với has_many", "en": "Comments with has_many" } },
+        { "id": "25-factory", "title": { "vi": "Factory và seed dữ liệu lớn", "en": "Factories and bulk seeding" } },
+        { "id": "26-loi-va-log", "title": { "vi": "Xử lý lỗi và logging", "en": "Error handling and logging" } },
+        { "id": "27-upload-anh", "title": { "vi": "Upload ảnh bìa", "en": "Uploading a cover image" } }
+      ]
+    },
+    {
+      "title": { "vi": "Chạy nền", "en": "Background work" },
+      "lessons": [
+        { "id": "28-events", "title": { "vi": "Events và listeners", "en": "Events and listeners" } },
+        { "id": "29-queue-job", "title": { "vi": "Queue và job", "en": "Queues and jobs" } },
+        { "id": "30-mail-notification", "title": { "vi": "Mail và notification", "en": "Mail and notifications" } },
+        { "id": "31-console-command", "title": { "vi": "Console command", "en": "Console commands" } },
+        { "id": "32-scheduling", "title": { "vi": "Task scheduling", "en": "Task scheduling" } }
+      ]
+    },
+    {
+      "title": { "vi": "Hạ tầng", "en": "Infrastructure" },
+      "lessons": [
+        { "id": "33-cache-rate-limit", "title": { "vi": "Cache và rate limiting", "en": "Cache and rate limiting" } },
+        { "id": "34-api-json", "title": { "vi": "API JSON và token auth", "en": "JSON API and token auth" } },
+        { "id": "35-container-context", "title": { "vi": "Service container và context", "en": "Service container and context" } },
+        { "id": "36-deploy", "title": { "vi": "Deploy bằng image production", "en": "Deploying a production image" } }
+      ]
+    },
+    {
+      "title": { "vi": "Tuỳ chọn", "en": "Optional" },
+      "optional": true,
+      "lessons": [
+        { "id": "tuy-chon/websockets", "title": { "vi": "Broadcasting và WebSockets", "en": "Broadcasting and WebSockets" } },
+        { "id": "tuy-chon/workflows", "title": { "vi": "Workflows", "en": "Workflows" } },
+        { "id": "tuy-chon/feature-flags", "title": { "vi": "Feature flags", "en": "Feature flags" } },
+        { "id": "tuy-chon/search", "title": { "vi": "Full-text search", "en": "Full-text search" } },
+        { "id": "tuy-chon/http-client", "title": { "vi": "HTTP client", "en": "HTTP client" } },
+        { "id": "tuy-chon/quen-mat-khau", "title": { "vi": "Quên mật khẩu", "en": "Password reset" } },
+        { "id": "tuy-chon/xac-thuc-email", "title": { "vi": "Xác thực email", "en": "Email verification" } },
+        { "id": "tuy-chon/social-login", "title": { "vi": "Social login", "en": "Social login" } },
+        { "id": "tuy-chon/redis", "title": { "vi": "Redis", "en": "Redis" } },
+        { "id": "tuy-chon/slack-sms", "title": { "vi": "Slack và SMS", "en": "Slack and SMS" } }
+      ]
+    }
+  ]
+}
