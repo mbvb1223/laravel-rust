@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8. Rust Constants · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="constants">
+<main>
+<h1>Rust Constants</h1>
+<p class="lead">Give fixed values a name with <code>const</code>: always typed, never changed, and known before the program runs.</p>
+
+<h2>Creating a constant</h2>
+<p>
+  A constant is a value that never changes. Declare it with <code>const</code>, an UPPERCASE name, a
+  <strong>type</strong>, and the value:
+</p>
+<pre><code class="rust">fn main() {
+    const MAX_PLAYERS: u32 = 4;
+    println!("This game supports up to {MAX_PLAYERS} players.");
+}</code></pre>
+<pre class="output">This game supports up to 4 players.</pre>
+
+<h2>Constants must have a type</h2>
+<p>With <code>let</code>, Rust infers the type. With <code>const</code>, it does not — leaving out the type is an error:</p>
+<pre class="error"><code class="rust">const TAX_RATE = 0.1;
+
+fn main() {
+    println!("{TAX_RATE}");
+}</code></pre>
+<pre><code>error: missing type for `const` item
+  | const TAX_RATE = 0.1;
+  |               ^ help: provide a type for the constant: `: f64`</code></pre>
+<p>Add the type and it compiles: <code>const TAX_RATE: f64 = 0.1;</code></p>
+
+<h2>Constants cannot change</h2>
+<p>There is no <code>const mut</code>, and assigning to a constant is rejected:</p>
+<pre class="error"><code class="rust">const MAX_USERS: u32 = 100;
+
+fn main() {
+    MAX_USERS = 200;
+    println!("{MAX_USERS}");
+}</code></pre>
+<pre><code>error[E0070]: invalid left-hand side of assignment</code></pre>
+
+<h2>Global constants</h2>
+<p>
+  Unlike <code>let</code>, which only works inside a function, <code>const</code> can live at the top of the file, outside
+  any function. Every function in the file can then use it. This is where most constants go:
+</p>
+<pre><code class="rust">const APP_NAME: &amp;str = "Todo CLI";
+const MAX_TASKS: usize = 50;
+
+fn print_banner() {
+    println!("== {APP_NAME} ==");
+}
+
+fn main() {
+    print_banner();
+    println!("You can store up to {MAX_TASKS} tasks.");
+}</code></pre>
+<pre class="output">== Todo CLI ==
+You can store up to 50 tasks.</pre>
+
+<h2>Values known at compile time</h2>
+<p>
+  The compiler calculates a constant's value <em>before</em> the program runs and pastes it wherever the constant is used.
+  So the value may be a calculation, even one using other constants:
+</p>
+<pre><code class="rust">const SECONDS_PER_MINUTE: u32 = 60;
+const SECONDS_PER_HOUR: u32 = SECONDS_PER_MINUTE * 60;
+const SECONDS_PER_DAY: u32 = SECONDS_PER_HOUR * 24;
+
+fn main() {
+    println!("One day has {SECONDS_PER_DAY} seconds.");
+}</code></pre>
+<pre class="output">One day has 86400 seconds.</pre>
+<p>But it cannot depend on a value that only exists while the program runs, such as a <code>let</code> variable:</p>
+<pre class="error"><code class="rust">fn main() {
+    let base = 10;
+    const LIMIT: i32 = base * 2;
+    println!("{LIMIT}");
+}</code></pre>
+<pre><code>error[E0435]: attempt to use a non-constant value in a constant
+help: consider using `let` instead of `const`</code></pre>
+
+<h2>Naming rules</h2>
+<p>
+  By convention, constants use <code>UPPER_SNAKE_CASE</code>: all capitals, words separated by underscores —
+  <code>MAX_SPEED</code>, <code>PI</code>, <code>MINUTES_PER_HOUR</code>. It makes constants stand out from variables at a
+  glance. A lowercase name still compiles, but with a warning:
+</p>
+<pre><code>warning: constant `max_speed` should have an upper case name
+help: convert the identifier to upper case: `MAX_SPEED`</code></pre>
+
+<h2>Constants vs variables</h2>
+<table>
+  <tr><th></th><th><code>const</code></th><th><code>let</code></th></tr>
+  <tr><td>Can change?</td><td>Never</td><td>Only with <code>mut</code></td></tr>
+  <tr><td>Type annotation</td><td>Required</td><td>Optional (inferred)</td></tr>
+  <tr><td>Where</td><td>Anywhere, including outside functions</td><td>Only inside functions</td></tr>
+  <tr><td>Value</td><td>Must be known at compile time</td><td>Can be computed at run time</td></tr>
+  <tr><td>Naming</td><td><code>UPPER_SNAKE_CASE</code></td><td><code>snake_case</code></td></tr>
+  <tr><td>Redeclare the same name in one scope</td><td>No — "defined multiple times" error</td><td>Yes, by <a href="06-variables.html">shadowing</a></td></tr>
+</table>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  Rust's <code>const</code> is close to PHP's <code>const</code>, with the same uppercase convention. The differences: Rust
+  always requires the type (like PHP 8.3 typed class constants), and there is no <code>define()</code>-style constant
+  whose value is computed at run time.
+  <pre><code class="php">&lt;?php
+const MAX_TASKS = 50;
+define('STARTED_AT', time()); // run-time value: not possible with Rust const
+
+class Order {
+    const float TAX_RATE = 0.1;
+}</code></pre>
+</div>
+
+<div class="note">
+  <strong>What about <code>static</code>?</strong>
+  Rust also has <code>static</code>, which looks similar (<code>static GREETING: &amp;str = "hi";</code>) but stores the value
+  in one fixed place in memory instead of copying it to each use. For simple fixed values, <code>const</code> is the usual
+  choice.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Create global constants <code>HOURS_PER_DAY</code> and <code>DAYS_PER_WEEK</code>, then a third
+    constant <code>HOURS_PER_WEEK</code> calculated from them. Print all three.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">const HOURS_PER_DAY: u32 = 24;
+const DAYS_PER_WEEK: u32 = 7;
+const HOURS_PER_WEEK: u32 = HOURS_PER_DAY * DAYS_PER_WEEK;
+
+fn main() {
+    println!("{HOURS_PER_DAY} hours x {DAYS_PER_WEEK} days = {HOURS_PER_WEEK} hours");
+}</code></pre>
+<pre class="output">24 hours x 7 days = 168 hours</pre>
+  </details>
+
+  <p><strong>2.</strong> This program does not compile. Fix it, following Rust's naming convention too.</p>
+<pre class="error"><code class="rust">const discount = 15;
+
+fn main() {
+    println!("Today: {discount}% off");
+}</code></pre>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">const DISCOUNT: u32 = 15;
+
+fn main() {
+    println!("Today: {DISCOUNT}% off");
+}</code></pre>
+<pre class="output">Today: 15% off</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
