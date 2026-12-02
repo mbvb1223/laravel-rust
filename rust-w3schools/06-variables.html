@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6. Rust Variables · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="variables">
+<main>
+<h1>Rust Variables</h1>
+<p class="lead">Store values with <code>let</code>, print them with placeholders, and learn why Rust variables cannot change unless you say so.</p>
+
+<h2>Creating variables with <code>let</code></h2>
+<p>A variable is a named container for a value. Create one with <code>let</code>, a name, <code>=</code>, and the value:</p>
+<pre><code class="rust">fn main() {
+    let username = "linh";
+    let points = 120;
+    println!("User: {}", username);
+    println!("Points: {}", points);
+}</code></pre>
+<pre class="output">User: linh
+Points: 120</pre>
+<p>
+  The <code>{}</code> placeholder is replaced by the value after the comma (see <a href="04-output.html">Output</a>).
+  Rust works out the type of each variable from its value; you will learn the types in
+  <a href="07-data-types.html">Data Types</a>.
+</p>
+
+<h2>Several placeholders — order matters</h2>
+<p>With more than one <code>{}</code>, the values fill the placeholders from left to right. Swap the values and the sentence changes:</p>
+<pre><code class="rust">fn main() {
+    let city = "Da Nang";
+    let year = 2026;
+    println!("Trip to {} in {}", city, year);
+    println!("Trip to {} in {}", year, city);
+}</code></pre>
+<pre class="output">Trip to Da Nang in 2026
+Trip to 2026 in Da Nang</pre>
+<p>To avoid mix-ups, put the variable name straight into the braces — Rust fills it in for you:</p>
+<pre><code class="rust">fn main() {
+    let city = "Da Nang";
+    let year = 2026;
+    println!("Trip to {city} in {year}");
+}</code></pre>
+<pre class="output">Trip to Da Nang in 2026</pre>
+
+<h2>Variables are immutable by default</h2>
+<p>Once a value is stored, it cannot be changed. Trying to assign a new value is a compile error:</p>
+<pre class="error"><code class="rust">fn main() {
+    let score = 10;
+    score = 20;
+    println!("{score}");
+}</code></pre>
+<pre><code>error[E0384]: cannot assign twice to immutable variable `score`
+help: consider making this binding mutable
+  |
+2 |     let mut score = 10;
+  |         +++</code></pre>
+<p>
+  This is on purpose: when a value never changes, you can read the code without wondering whether some other line
+  modified it. Rust makes you mark the variables that <em>do</em> change.
+</p>
+
+<h2>Mutable variables with <code>mut</code></h2>
+<p>Add <code>mut</code> after <code>let</code> to allow a variable to change:</p>
+<pre><code class="rust">fn main() {
+    let mut score = 10;
+    println!("Start: {score}");
+    score = 20;
+    println!("After level 1: {score}");
+    score = score + 5;
+    println!("After bonus: {score}");
+}</code></pre>
+<pre class="output">Start: 10
+After level 1: 20
+After bonus: 25</pre>
+<p>
+  A mutable variable can change its value, but not its <strong>type</strong>. A variable that holds a whole number
+  cannot later hold a decimal:
+</p>
+<pre class="error"><code class="rust">fn main() {
+    let mut total = 7;
+    total = 3.5;
+    println!("{total}");
+}</code></pre>
+<pre><code>error[E0308]: mismatched types
+  |     total = 3.5;
+  |             ^^^ expected integer, found floating-point number</code></pre>
+
+<h2>Type annotations</h2>
+<p>You can write the type yourself after a colon. This is optional when Rust can infer it, but useful for clarity:</p>
+<pre><code class="rust">fn main() {
+    let quantity: i32 = 3;
+    let price: f64 = 9.5;
+    println!("{quantity} items at {price} each");
+}</code></pre>
+<pre class="output">3 items at 9.5 each</pre>
+
+<h2>Shadowing</h2>
+<p>
+  You can declare a <strong>new</strong> variable with the same name as an old one. The new one
+  <em>shadows</em> (hides) the old one from that point on. Unlike <code>mut</code>, each step creates a fresh
+  variable, so the type is allowed to change:
+</p>
+<pre><code class="rust">fn main() {
+    let price = 100;
+    let price = price + 20;
+    println!("With shipping: {price}");
+
+    let price = price as f64 / 3.0;
+    println!("Split three ways: {price:.2}");
+}</code></pre>
+<pre class="output">With shipping: 120
+Split three ways: 40.00</pre>
+<p>
+  <code>as f64</code> converts the whole number into a decimal number. Shadowing is common for "cleaning up" a value
+  step by step while keeping one good name, instead of inventing <code>price2</code>, <code>price3</code>.
+</p>
+<p>Shadowing inside an inner block <code>{ }</code> only lasts until the block ends (more in <a href="17-scope.html">Scope</a>):</p>
+<pre><code class="rust">fn main() {
+    let level = 1;
+    {
+        let level = level + 10;
+        println!("Inside the block: {level}");
+    }
+    println!("Outside the block: {level}");
+}</code></pre>
+<pre class="output">Inside the block: 11
+Outside the block: 1</pre>
+
+<h2>Naming rules</h2>
+<ul>
+  <li>Names use letters, digits, and underscores, and cannot start with a digit.</li>
+  <li>Use <code>snake_case</code>: <code>user_name</code>, not <code>userName</code>. The compiler warns: <code>variable `userName` should have a snake case name</code>.</li>
+  <li>Keywords such as <code>let</code>, <code>fn</code>, or <code>match</code> cannot be used as names.</li>
+  <li>An unused variable triggers <code>warning: unused variable</code>. If that is intentional, start its name with <code>_</code>, like <code>_temp</code>.</li>
+</ul>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <ul>
+    <li>No <code>$</code> sign: <code>$points = 120;</code> becomes <code>let points = 120;</code>.</li>
+    <li>PHP variables can always be reassigned; in Rust you must opt in with <code>mut</code>.</li>
+    <li>PHP lets a variable switch type (<code>$x = 5; $x = "five";</code>). Rust needs shadowing for that: <code>let x = 5; let x = "five";</code>.</li>
+    <li>String interpolation <code>"Points: $points"</code> becomes <code>"Points: {points}"</code> inside <code>println!</code>.</li>
+  </ul>
+  <pre><code class="php">&lt;?php
+$score = 10;
+$score = 20;   // always allowed in PHP
+echo "Score: $score\n";</code></pre>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Create a mutable <code>balance</code> of 100. Deposit 50, then withdraw 30, printing the balance
+    after each step.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut balance = 100;
+    println!("Opening balance: {balance}");
+    balance = balance + 50;
+    println!("After deposit: {balance}");
+    balance = balance - 30;
+    println!("After withdrawal: {balance}");
+}</code></pre>
+<pre class="output">Opening balance: 100
+After deposit: 150
+After withdrawal: 120</pre>
+  </details>
+
+  <p>
+    <strong>2.</strong> A video is 150 minutes long. Store it in <code>duration</code>, then use shadowing to turn
+    <code>duration</code> into hours as a decimal number and print it.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let duration = 150;
+    println!("{duration} minutes");
+    let duration = duration as f64 / 60.0;
+    println!("{duration} hours");
+}</code></pre>
+<pre class="output">150 minutes
+2.5 hours</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
