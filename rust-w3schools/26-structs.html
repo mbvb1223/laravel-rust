@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26. Rust Structs · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="structs">
+<main>
+<h1>Rust Structs</h1>
+<p class="lead">A struct is your own data type: a named group of related values called fields.</p>
+
+<h2>What is a Struct?</h2>
+<p>
+  A <strong>struct</strong> (short for <em>structure</em>) bundles several values that belong together under one name.
+  It is like a tuple, but each value has a <strong>name</strong> instead of a position, so the code explains itself:
+  <code>product.price</code> is much clearer than <code>product.1</code>.
+</p>
+
+<h2>Create a Struct</h2>
+<p>
+  First <em>define</em> the struct with the <code>struct</code> keyword, listing each field and its type. Then
+  <em>create</em> a value of it (an <em>instance</em>) by giving every field a value. Read fields with a dot:
+</p>
+
+<pre><code class="rust">struct Product {
+    name: String,
+    price: u32,
+    in_stock: bool,
+}
+
+fn main() {
+    let laptop = Product {
+        name: String::from("Laptop"),
+        price: 1200,
+        in_stock: true,
+    };
+
+    println!("Name: {}", laptop.name);
+    println!("Price: ${}", laptop.price);
+    println!("In stock: {}", laptop.in_stock);
+}</code></pre>
+<pre class="output">Name: Laptop
+Price: $1200
+In stock: true</pre>
+
+<ul>
+  <li>The definition goes <strong>outside</strong> <code>fn main</code>. By convention struct names use <code>PascalCase</code> and fields use <code>snake_case</code>.</li>
+  <li>When creating an instance you must fill in <strong>every</strong> field; the order does not matter.</li>
+  <li>The struct owns its <code>String</code> field, so the text lives as long as the struct does.</li>
+</ul>
+
+<h2>Change a Field</h2>
+<p>To change a field, the whole instance must be declared with <code>mut</code>:</p>
+
+<pre><code class="rust">struct Product {
+    name: String,
+    price: u32,
+    in_stock: bool,
+}
+
+fn main() {
+    let mut laptop = Product {
+        name: String::from("Laptop"),
+        price: 1200,
+        in_stock: true,
+    };
+
+    laptop.price = 999;
+    laptop.in_stock = false;
+
+    println!("{} now costs ${} (in stock: {})", laptop.name, laptop.price, laptop.in_stock);
+}</code></pre>
+<pre class="output">Laptop now costs $999 (in stock: false)</pre>
+
+<p>Without <code>mut</code>, the compiler refuses the assignment:</p>
+
+<pre class="error"><code class="rust">struct Product {
+    name: String,
+    price: u32,
+}
+
+fn main() {
+    let laptop = Product {
+        name: String::from("Laptop"),
+        price: 1200,
+    };
+
+    laptop.price = 999;
+    println!("{}: ${}", laptop.name, laptop.price);
+}</code></pre>
+
+<pre><code>error[E0594]: cannot assign to `laptop.price`, as `laptop` is not declared as mutable</code></pre>
+
+<p>Rust has no way to mark only one field as mutable — it is all or nothing for each instance.</p>
+
+<h2>Field Init Shorthand</h2>
+<p>
+  Functions that build a struct often have parameters with the same names as the fields. Then you can write
+  <code>name</code> instead of <code>name: name</code>:
+</p>
+
+<pre><code class="rust">struct Product {
+    name: String,
+    price: u32,
+    in_stock: bool,
+}
+
+fn new_product(name: String, price: u32) -&gt; Product {
+    Product {
+        name,
+        price,
+        in_stock: true,
+    }
+}
+
+fn main() {
+    let phone = new_product(String::from("Phone"), 650);
+    println!("{} ${} {}", phone.name, phone.price, phone.in_stock);
+}</code></pre>
+<pre class="output">Phone $650 true</pre>
+
+<h2>Print a Struct with Debug</h2>
+<p>Like arrays, a struct cannot be printed with <code>{}</code>. Unlike arrays, it cannot be printed with <code>{:?}</code> either — until you ask for it:</p>
+
+<pre class="error"><code class="rust">struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 3, y: -2 };
+    println!("{:?}", p);
+}</code></pre>
+
+<pre><code>error[E0277]: `Point` doesn't implement `Debug`
+  = help: the trait `Debug` is not implemented for `Point`
+help: consider annotating `Point` with `#[derive(Debug)]`</code></pre>
+
+<p>
+  Put <code>#[derive(Debug)]</code> on the line above the struct and Rust writes the printing code for you.
+  <code>{:#?}</code> prints the same thing spread over several lines, which is easier to read for big structs:
+</p>
+
+<pre><code class="rust">#[derive(Debug)]
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let p = Point { x: 3, y: -2 };
+
+    println!("{:?}", p);
+    println!("{:#?}", p);
+    println!("x + y = {}", p.x + p.y);
+}</code></pre>
+<pre class="output">Point { x: 3, y: -2 }
+Point {
+    x: 3,
+    y: -2,
+}
+x + y = 1</pre>
+
+<h2>Methods with <code>impl</code></h2>
+<p>
+  A struct holds data. To give it behaviour, write functions inside an <code>impl</code> block for that struct.
+  Functions whose first parameter is <code>self</code> are <strong>methods</strong> and are called with a dot:
+</p>
+
+<pre><code class="rust">struct Account {
+    owner: String,
+    balance: u32,
+}
+
+impl Account {
+    fn new(owner: &amp;str) -&gt; Self {
+        Self {
+            owner: String::from(owner),
+            balance: 0,
+        }
+    }
+
+    fn deposit(&amp;mut self, amount: u32) {
+        self.balance += amount;
+    }
+
+    fn can_afford(&amp;self, price: u32) -&gt; bool {
+        self.balance &gt;= price
+    }
+
+    fn print_summary(&amp;self) {
+        println!("{} has ${}", self.owner, self.balance);
+    }
+}
+
+fn main() {
+    let mut account = Account::new("Khien");
+    account.deposit(50);
+    account.deposit(25);
+
+    account.print_summary();
+    println!("Can afford $60? {}", account.can_afford(60));
+    println!("Can afford $100? {}", account.can_afford(100));
+}</code></pre>
+<pre class="output">Khien has $75
+Can afford $60? true
+Can afford $100? false</pre>
+
+<table>
+  <tr><th>First parameter</th><th>Meaning</th><th>Called as</th></tr>
+  <tr><td><code>&amp;self</code></td><td>borrows the instance to read it</td><td><code>account.can_afford(60)</code></td></tr>
+  <tr><td><code>&amp;mut self</code></td><td>borrows the instance to change it (the variable must be <code>mut</code>)</td><td><code>account.deposit(50)</code></td></tr>
+  <tr><td>no <code>self</code></td><td>an <em>associated function</em>, not tied to an instance</td><td><code>Account::new("Khien")</code></td></tr>
+</table>
+
+<p>
+  Inside an <code>impl</code> block, <code>Self</code> is a shortcut for the type name (<code>Account</code>). A
+  function called <code>new</code> that returns <code>Self</code> is the usual Rust "constructor" — it is only a
+  naming convention, not a keyword.
+</p>
+
+<h2>Why Use Structs?</h2>
+<ul>
+  <li>Keep related data together instead of passing five separate variables around.</li>
+  <li>Named fields make code easier to read and harder to mix up than tuples.</li>
+  <li>Model real things in your program: users, orders, invoices, blog posts.</li>
+  <li>Fields can be any type, including vectors, hash maps, and other structs.</li>
+</ul>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  A struct plus its <code>impl</code> block is close to a PHP class with typed properties:
+  <pre><code class="php">&lt;?php
+class Account {
+    public function __construct(
+        public string $owner,
+        public int $balance = 0,
+    ) {}
+
+    public function deposit(int $amount): void {
+        $this-&gt;balance += $amount;
+    }
+}
+
+$account = new Account("Khien");
+$account-&gt;deposit(50);</code></pre>
+  <ul>
+    <li><code>$this-&gt;balance</code> becomes <code>self.balance</code>; <code>$account-&gt;deposit()</code> becomes <code>account.deposit()</code>.</li>
+    <li><code>new Account(...)</code> becomes <code>Account::new(...)</code>, a normal function you write yourself.</li>
+    <li>Data and methods live in separate blocks (<code>struct</code> and <code>impl</code>), and there is no inheritance.</li>
+    <li>A method must say if it changes the object (<code>&amp;mut self</code>); in PHP any method can.</li>
+  </ul>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Create a <code>Rectangle</code> struct with <code>width</code> and <code>height</code>
+    (<code>u32</code>). Add a <code>new</code> function and two methods: <code>area()</code> and
+    <code>is_square()</code>. Test them on a 4×3 and a 5×5 rectangle.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn new(width: u32, height: u32) -&gt; Self {
+        Self { width, height }
+    }
+
+    fn area(&amp;self) -&gt; u32 {
+        self.width * self.height
+    }
+
+    fn is_square(&amp;self) -&gt; bool {
+        self.width == self.height
+    }
+}
+
+fn main() {
+    let a = Rectangle::new(4, 3);
+    let b = Rectangle::new(5, 5);
+
+    println!("a: area {}, square? {}", a.area(), a.is_square());
+    println!("b: area {}, square? {}", b.area(), b.is_square());
+}</code></pre>
+<pre class="output">a: area 12, square? false
+b: area 25, square? true</pre>
+  </details>
+
+  <p>
+    <strong>2.</strong> Add <code>#[derive(Debug)]</code> to the rectangle and a method
+    <code>scale(&amp;mut self, factor: u32)</code> that multiplies both sides. Scale a 2×3 rectangle by 2 and print it
+    with <code>{:?}</code>.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">#[derive(Debug)]
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn scale(&amp;mut self, factor: u32) {
+        self.width *= factor;
+        self.height *= factor;
+    }
+}
+
+fn main() {
+    let mut r = Rectangle { width: 2, height: 3 };
+    r.scale(2);
+
+    println!("{:?}", r);
+}</code></pre>
+<pre class="output">Rectangle { width: 4, height: 6 }</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
