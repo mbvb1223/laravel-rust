@@ -66,7 +66,8 @@ const Progress = {
 
 const TOKEN_RE = new RegExp(
   [
-    /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/,
+    // Rust block comments nest; one level of nesting is enough for the lessons.
+    /(\/\/[^\n]*|\/\*(?:\/\*[\s\S]*?\*\/|[^*/]|\*(?!\/)|\/(?!\*))*\*\/)/,
     /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])')/,
     /\b([a-z_][a-z0-9_]*!)(?=[(\[{])/,
     /\b(as|break|const|continue|crate|dyn|else|enum|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while)\b/,
@@ -96,15 +97,16 @@ function highlight(code) {
 }
 
 function enhanceCodeBlocks() {
-  for (const codeEl of document.querySelectorAll("pre > code.rust")) {
+  for (const codeEl of document.querySelectorAll("pre:not(.output) > code")) {
     const pre = codeEl.parentElement;
+    const isRust = codeEl.classList.contains("rust");
     const code = codeEl.textContent.replace(/^\n/, "");
-    codeEl.innerHTML = highlight(code);
+    if (isRust) codeEl.innerHTML = highlight(code);
 
     const actions = document.createElement("div");
     actions.className = "code-actions";
 
-    if (code.includes("fn main") && !pre.classList.contains("error")) {
+    if (isRust && code.includes("fn main") && !pre.classList.contains("error")) {
       const run = document.createElement("a");
       run.href = PLAYGROUND + encodeURIComponent(code);
       run.target = "_blank";
