@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>7. Rust Data Types · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="data-types">
+<main>
+<h1>Rust Data Types</h1>
+<p class="lead">The basic types every Rust value has — integers, floats, characters, strings, and booleans — and how Rust picks them.</p>
+
+<h2>Every value has a type</h2>
+<p>
+  Rust is statically typed: the type of every variable is fixed when the program is compiled. Usually you do not
+  write it — the compiler <strong>infers</strong> it from the value:
+</p>
+<pre><code class="rust">fn main() {
+    let quantity = 3;        // i32: whole number
+    let price = 19.99;       // f64: decimal number
+    let size = 'M';          // char: one character
+    let product = "T-shirt"; // &amp;str: text
+    let in_stock = true;     // bool: true or false
+    println!("{quantity} x {product} (size {size}) at {price}, in stock: {in_stock}");
+}</code></pre>
+<pre class="output">3 x T-shirt (size M) at 19.99, in stock: true</pre>
+<p>You can also <strong>annotate</strong> the type yourself with a colon after the name. The result is the same:</p>
+<pre><code class="rust">fn main() {
+    let quantity: i32 = 3;
+    let price: f64 = 19.99;
+    let size: char = 'M';
+    let product: &amp;str = "T-shirt";
+    let in_stock: bool = true;
+    println!("{quantity} x {product} (size {size}) at {price}, in stock: {in_stock}");
+}</code></pre>
+<pre class="output">3 x T-shirt (size M) at 19.99, in stock: true</pre>
+<p>The basic types fall into four groups: numbers, characters, strings, and booleans.</p>
+
+<h2>Integers</h2>
+<p>
+  Integers are whole numbers. <code>i32</code> is <strong>signed</strong> (can be negative); <code>u32</code> is
+  <strong>unsigned</strong> (zero or positive only). Use unsigned types for things that can never be negative, like an
+  age or a count.
+</p>
+<pre><code class="rust">fn main() {
+    let temperature: i32 = -5;
+    let visitors: u32 = 1_250;
+    println!("Temperature: {temperature}°C");
+    println!("Visitors today: {visitors}");
+}</code></pre>
+<pre class="output">Temperature: -5°C
+Visitors today: 1250</pre>
+<p>
+  The <code>_</code> in <code>1_250</code> is just a visual separator, like a thousands comma; Rust ignores it.
+  A negative value in an unsigned type is rejected:
+</p>
+<pre class="error"><code class="rust">fn main() {
+    let age: u32 = -1;
+    println!("{age}");
+}</code></pre>
+<pre><code>error[E0600]: cannot apply unary operator `-` to type `u32`
+  = note: unsigned values cannot be negated</code></pre>
+
+<h3>Integer sizes</h3>
+<p>The number in the type name is its size in bits. More bits means a bigger range:</p>
+<table>
+  <tr><th>Signed</th><th>Unsigned</th><th>Bits</th><th>Unsigned range</th></tr>
+  <tr><td><code>i8</code></td><td><code>u8</code></td><td>8</td><td>0 to 255</td></tr>
+  <tr><td><code>i16</code></td><td><code>u16</code></td><td>16</td><td>0 to 65,535</td></tr>
+  <tr><td><code>i32</code></td><td><code>u32</code></td><td>32</td><td>0 to about 4.3 billion</td></tr>
+  <tr><td><code>i64</code></td><td><code>u64</code></td><td>64</td><td>0 to about 18 quintillion</td></tr>
+  <tr><td><code>i128</code></td><td><code>u128</code></td><td>128</td><td>huge</td></tr>
+  <tr><td><code>isize</code></td><td><code>usize</code></td><td>32 or 64</td><td>matches the machine; used for lengths and indexes</td></tr>
+</table>
+<p>Each type knows its own limits through <code>MIN</code> and <code>MAX</code>:</p>
+<pre><code class="rust">fn main() {
+    println!("u8:  {} to {}", u8::MIN, u8::MAX);
+    println!("i8:  {} to {}", i8::MIN, i8::MAX);
+    println!("i32: {} to {}", i32::MIN, i32::MAX);
+}</code></pre>
+<pre class="output">u8:  0 to 255
+i8:  -128 to 127
+i32: -2147483648 to 2147483647</pre>
+<p>
+  Without an annotation, a whole number becomes <code>i32</code>. You can also pick the type with a
+  <strong>suffix</strong> on the number itself:
+</p>
+<pre><code class="rust">fn main() {
+    let small = 200u8;
+    let big = 9_000_000_000i64;
+    println!("{small} {big}");
+}</code></pre>
+<pre class="output">200 9000000000</pre>
+
+<h3>Overflow</h3>
+<p>A value that does not fit in its type is an error when the compiler can see it:</p>
+<pre class="error"><code class="rust">fn main() {
+    let small: u8 = 256;
+    println!("{small}");
+}</code></pre>
+<pre><code>error: literal out of range for `u8`
+  = note: the literal `256` does not fit into the type `u8` whose range is `0..=255`</code></pre>
+<p>When overflow can happen at run time, say what you want instead of hoping it will not:</p>
+<pre><code class="rust">fn main() {
+    let volume: u8 = 250;
+    println!("{}", volume.wrapping_add(10));
+    println!("{}", volume.saturating_add(10));
+}</code></pre>
+<pre class="output">4
+255</pre>
+<ul>
+  <li><code>wrapping_add</code> wraps around past the maximum: 250 + 10 = 260, which is 4 after passing 255.</li>
+  <li><code>saturating_add</code> stops at the limit: 255.</li>
+  <li><code>checked_add</code> reports "no result" on overflow so you can handle it. It returns an <code>Option</code>, a type you will meet later.</li>
+</ul>
+<div class="warn">
+  <strong>A plain <code>+</code> that overflows</strong>
+  In a debug build (<code>cargo run</code>) the program stops with <code>attempt to add with overflow</code>. In a release
+  build it silently wraps around. Pick a type that is big enough, or use the methods above.
+</div>
+
+<h2>Floating-point numbers</h2>
+<p>
+  Numbers with a decimal point are floats. <code>f64</code> is the default and has about 15–16 digits of precision;
+  <code>f32</code> uses half the memory but only about 7 digits.
+</p>
+<pre><code class="rust">fn main() {
+    let precise: f64 = 1.0 / 3.0;
+    let rough: f32 = 1.0 / 3.0;
+    println!("{precise}");
+    println!("{rough}");
+}</code></pre>
+<pre class="output">0.3333333333333333
+0.33333334</pre>
+<p>Dividing two integers gives an integer — the decimals are cut off. Use floats when you need the fraction:</p>
+<pre><code class="rust">fn main() {
+    println!("{}", 7 / 2);
+    println!("{}", 7.0 / 2.0);
+}</code></pre>
+<pre class="output">3
+3.5</pre>
+
+<h3>No automatic conversions</h3>
+<p>Rust never mixes integers and floats for you:</p>
+<pre class="error"><code class="rust">fn main() {
+    let total = 5 + 2.5;
+    println!("{total}");
+}</code></pre>
+<pre><code>error[E0277]: cannot add a float to an integer</code></pre>
+<p>Convert explicitly with <code>as</code>. Converting a float to an integer drops the decimals (it does not round):</p>
+<pre><code class="rust">fn main() {
+    let items: i32 = 5;
+    let unit_price: f64 = 2.5;
+    let total = items as f64 * unit_price;
+    println!("Total: {total}");
+    println!("As integer: {}", 9.99 as i32);
+}</code></pre>
+<pre class="output">Total: 12.5
+As integer: 9</pre>
+
+<h2>Characters</h2>
+<p>
+  A <code>char</code> holds exactly one character and is written in <strong>single</strong> quotes. It is a full Unicode
+  character, so Vietnamese letters and emoji work too:
+</p>
+<pre><code class="rust">fn main() {
+    let grade = 'A';
+    let letter = 'ư';
+    let crab = '🦀';
+    println!("{grade} {letter} {crab}");
+}</code></pre>
+<pre class="output">A ư 🦀</pre>
+<p>
+  Double quotes make a string, not a char, so <code>let c: char = "A";</code> fails with
+  <code>expected `char`, found `&amp;str`</code>.
+</p>
+
+<h2>Strings</h2>
+<p>Text in <strong>double</strong> quotes is a string slice, type <code>&amp;str</code>:</p>
+<pre><code class="rust">fn main() {
+    let greeting: &amp;str = "Xin chào";
+    println!("{greeting}, Rust!");
+}</code></pre>
+<pre class="output">Xin chào, Rust!</pre>
+<div class="note">
+  <strong><code>&amp;str</code> vs <code>String</code></strong>
+  <code>&amp;str</code> is fixed text, perfect for literals like the one above. Rust also has <code>String</code>, a
+  growable string you can change at run time. The difference matters a lot in Rust and is covered in the
+  <a href="18-strings.html">Strings</a> lesson.
+</div>
+
+<h2>Booleans</h2>
+<p>A <code>bool</code> is either <code>true</code> or <code>false</code>. Booleans drive decisions in <a href="11-if-else.html">if..else</a>:</p>
+<pre><code class="rust">fn main() {
+    let is_admin = false;
+    let email_verified: bool = true;
+    println!("Admin: {is_admin}");
+    println!("Email verified: {email_verified}");
+}</code></pre>
+<pre class="output">Admin: false
+Email verified: true</pre>
+
+<h2>Putting it together</h2>
+<pre><code class="rust">fn main() {
+    let movie: &amp;str = "Spirited Away";
+    let year: u16 = 2001;
+    let rating: f32 = 8.6;
+    let age_rating: char = 'P';
+    let watched: bool = true;
+
+    println!("{movie} ({year})");
+    println!("Rating: {rating}/10, age rating: {age_rating}");
+    println!("Watched: {watched}");
+}</code></pre>
+<pre class="output">Spirited Away (2001)
+Rating: 8.6/10, age rating: P
+Watched: true</pre>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <table>
+    <tr><th>PHP</th><th>Rust</th></tr>
+    <tr><td><code>int</code> (always 64-bit)</td><td><code>i8</code> … <code>i128</code>, <code>u8</code> … <code>u128</code> — you choose</td></tr>
+    <tr><td><code>float</code></td><td><code>f64</code> (or the smaller <code>f32</code>)</td></tr>
+    <tr><td>no char type — <code>'A'</code> is a string</td><td><code>char</code> with single quotes, <code>&amp;str</code> with double quotes</td></tr>
+    <tr><td><code>string</code></td><td><code>&amp;str</code> and <code>String</code></td></tr>
+    <tr><td><code>bool</code></td><td><code>bool</code></td></tr>
+    <tr><td><code>7 / 2</code> is <code>3.5</code></td><td><code>7 / 2</code> is <code>3</code> (integer division)</td></tr>
+    <tr><td><code>5 + 2.5</code> works</td><td>compile error — convert with <code>as</code></td></tr>
+    <tr><td><code>PHP_INT_MAX + 1</code> silently becomes a float</td><td>overflow is an error or must be handled explicitly</td></tr>
+  </table>
+  <pre><code class="php">&lt;?php
+var_dump(7 / 2);           // float(3.5)
+var_dump(PHP_INT_MAX + 1); // float(9.223372036854776E+18)</code></pre>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Describe a laptop with five annotated variables: its name (<code>&amp;str</code>), RAM in GB
+    (<code>u32</code>), price in million VND (<code>f64</code>), keyboard layout letter (<code>char</code>), and whether it
+    is on sale (<code>bool</code>). Print them.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let name: &amp;str = "ThinkPad X1";
+    let ram_gb: u32 = 16;
+    let price: f64 = 32.5;
+    let layout: char = 'U';
+    let on_sale: bool = false;
+    println!("{name}: {ram_gb} GB RAM, {price} million VND");
+    println!("Layout: {layout}, on sale: {on_sale}");
+}</code></pre>
+<pre class="output">ThinkPad X1: 16 GB RAM, 32.5 million VND
+Layout: U, on sale: false</pre>
+  </details>
+
+  <p>
+    <strong>2.</strong> Three test scores are 7, 8, and 10 (integers). Print their average with 2 decimal places.
+    Hint: <code>25 / 3</code> would give <code>8</code>.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let a = 7;
+    let b = 8;
+    let c = 10;
+    let average = (a + b + c) as f64 / 3.0;
+    println!("Average: {average:.2}");
+}</code></pre>
+<pre class="output">Average: 8.33</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
