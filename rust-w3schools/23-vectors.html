@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>23. Rust Vectors · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="vectors">
+<main>
+<h1>Rust Vectors</h1>
+<p class="lead">A vector is a list that can grow and shrink while the program runs.</p>
+
+<h2>What is a Vector?</h2>
+<p>
+  A <strong>vector</strong> (<code>Vec&lt;T&gt;</code>) is like an <a href="22-arrays.html">array</a> whose size can
+  change. Like an array, every element has the same type <code>T</code>; unlike an array, you can add and remove
+  elements at any time. Vectors are the collection you will use most often in Rust.
+</p>
+
+<h2>Create a Vector</h2>
+<p>Use the <code>vec!</code> macro with starting values, or <code>Vec::new()</code> for an empty vector:</p>
+
+<pre><code class="rust">fn main() {
+    let languages = vec!["PHP", "Rust", "Go"];
+    let empty: Vec&lt;i32&gt; = Vec::new();
+
+    println!("{:?}", languages);
+    println!("{:?}", empty);
+}</code></pre>
+<pre class="output">["PHP", "Rust", "Go"]
+[]</pre>
+
+<p>
+  An empty vector gives Rust no values to guess the type from, so you write it yourself:
+  <code>Vec&lt;i32&gt;</code> means "a vector of <code>i32</code>".
+</p>
+
+<h2>Access Vector Elements</h2>
+<p>Read an element with its index, exactly like an array. The first element is at index <code>0</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let languages = vec!["PHP", "Rust", "Go"];
+
+    println!("First: {}", languages[0]);
+    println!("Second: {}", languages[1]);
+}</code></pre>
+<pre class="output">First: PHP
+Second: Rust</pre>
+
+<p>
+  A vector's length is only known at run time, so the compiler cannot check indexes for you. A wrong index like
+  <code>languages[10]</code> compiles, but the program panics:
+</p>
+
+<pre><code>index out of bounds: the len is 3 but the index is 10</code></pre>
+
+<p>
+  When an index might not exist, use <code>.get()</code>. It returns <code>Some(value)</code> if the element is there,
+  or <code>None</code> if it is not — and you handle both cases with <a href="12-match.html"><code>match</code></a>:
+</p>
+
+<pre><code class="rust">fn main() {
+    let languages = vec!["PHP", "Rust", "Go"];
+
+    match languages.get(1) {
+        Some(lang) =&gt; println!("Index 1: {}", lang),
+        None =&gt; println!("Nothing at index 1"),
+    }
+
+    match languages.get(10) {
+        Some(lang) =&gt; println!("Index 10: {}", lang),
+        None =&gt; println!("Nothing at index 10"),
+    }
+}</code></pre>
+<pre class="output">Index 1: Rust
+Nothing at index 10</pre>
+
+<p><code>Some</code> and <code>None</code> belong to the <code>Option</code> type, which you will meet properly in the <a href="27-enums.html">Enums</a> lesson.</p>
+
+<h2>Change Vector Values</h2>
+<p>To change elements (or add and remove them), declare the vector with <code>mut</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let mut languages = vec!["PHP", "Rust", "Go"];
+    languages[2] = "Python";
+
+    println!("{:?}", languages);
+}</code></pre>
+<pre class="output">["PHP", "Rust", "Python"]</pre>
+
+<h2>Add and Remove at the End</h2>
+<p><code>push()</code> adds an element to the end. <code>pop()</code> removes the last element and gives it back to you:</p>
+
+<pre><code class="rust">fn main() {
+    let mut stack = vec![1, 2];
+    stack.push(3);
+    stack.push(4);
+    println!("After push: {:?}", stack);
+
+    let top = stack.pop();
+    println!("Popped: {:?}", top);
+    println!("After pop: {:?}", stack);
+}</code></pre>
+<pre class="output">After push: [1, 2, 3, 4]
+Popped: Some(4)
+After pop: [1, 2, 3]</pre>
+
+<p>
+  <code>pop()</code> returns an <code>Option</code> too: <code>Some(4)</code> here, but <code>None</code> if the vector
+  was already empty. Rust makes you think about the empty case instead of crashing.
+</p>
+
+<h2>Add or Remove at a Specific Index</h2>
+<p>
+  <code>insert(index, value)</code> puts a value at any position and shifts the rest to the right.
+  <code>remove(index)</code> takes the element out, shifts the rest to the left, and returns the removed value:
+</p>
+
+<pre><code class="rust">fn main() {
+    let mut queue = vec!["Bob", "Carol"];
+
+    queue.insert(0, "Alice");
+    queue.insert(2, "Ben");
+    println!("{:?}", queue);
+
+    let first = queue.remove(0);
+    println!("Served: {}", first);
+    println!("{:?}", queue);
+}</code></pre>
+<pre class="output">["Alice", "Bob", "Ben", "Carol"]
+Served: Alice
+["Bob", "Ben", "Carol"]</pre>
+
+<div class="warn">
+  <strong>Shifting has a cost</strong>
+  <code>insert</code> and <code>remove</code> near the front must move every element after that position. That is
+  fine for small vectors, but for big ones prefer <code>push</code>/<code>pop</code> at the end. Both methods panic
+  if the index is out of range.
+</div>
+
+<h2>Vector Length</h2>
+<p><code>.len()</code> returns the number of elements and <code>.is_empty()</code> checks whether there are none:</p>
+
+<pre><code class="rust">fn main() {
+    let mut tasks = Vec::new();
+    println!("Empty? {}", tasks.is_empty());
+
+    tasks.push("write code");
+    tasks.push("drink coffee");
+    println!("{} tasks, empty? {}", tasks.len(), tasks.is_empty());
+}</code></pre>
+<pre class="output">Empty? true
+2 tasks, empty? false</pre>
+
+<p>Here <code>Vec::new()</code> needs no type annotation: Rust sees the later <code>push("write code")</code> and infers <code>Vec&lt;&amp;str&gt;</code>.</p>
+
+<h2>Loop Through a Vector</h2>
+<p>
+  Loop over <code>&amp;prices</code> — a <a href="20-borrowing.html">borrow</a> of the vector — so the loop only
+  reads it and you can keep using the vector afterwards:
+</p>
+
+<pre><code class="rust">fn main() {
+    let prices = vec![120, 80, 45];
+
+    for price in &amp;prices {
+        println!("Price: {}", price);
+    }
+
+    println!("Still have {} prices", prices.len());
+}</code></pre>
+<pre class="output">Price: 120
+Price: 80
+Price: 45
+Still have 3 prices</pre>
+
+<p>Forget the <code>&amp;</code> and the loop takes <a href="19-ownership.html">ownership</a> of the vector. After the loop it is gone:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let prices = vec![120, 80, 45];
+
+    for price in prices {
+        println!("Price: {}", price);
+    }
+
+    println!("Still have {} prices", prices.len());
+}</code></pre>
+
+<pre><code>error[E0382]: borrow of moved value: `prices`
+help: consider iterating over a slice of the `Vec&lt;i32&gt;`'s content to avoid moving into the `for` loop
+  |
+4 |     for price in &amp;prices {
+  |                  +</code></pre>
+
+<p>To <strong>change</strong> every element, loop over <code>&amp;mut</code> and use <code>*</code> to reach the value behind the reference:</p>
+
+<pre><code class="rust">fn main() {
+    let mut prices = vec![120, 80, 45];
+
+    for price in &amp;mut prices {
+        *price += 10;
+    }
+
+    println!("{:?}", prices);
+}</code></pre>
+<pre class="output">[130, 90, 55]</pre>
+
+<table>
+  <tr><th>Loop</th><th>Each item is</th><th>Vector afterwards</th></tr>
+  <tr><td><code>for x in &amp;v</code></td><td>a read-only reference</td><td>still usable</td></tr>
+  <tr><td><code>for x in &amp;mut v</code></td><td>a mutable reference (change it with <code>*x</code>)</td><td>still usable, possibly changed</td></tr>
+  <tr><td><code>for x in v</code></td><td>the value itself (moved out)</td><td>gone</td></tr>
+</table>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  A vector is what a PHP "list" array (keys 0, 1, 2, ...) really is:
+  <table>
+    <tr><th>PHP</th><th>Rust</th></tr>
+    <tr><td><code>$a[] = $x;</code> / <code>array_push($a, $x)</code></td><td><code>a.push(x)</code></td></tr>
+    <tr><td><code>array_pop($a)</code></td><td><code>a.pop()</code> (returns <code>Option</code>)</td></tr>
+    <tr><td><code>array_unshift($a, $x)</code></td><td><code>a.insert(0, x)</code></td></tr>
+    <tr><td><code>array_shift($a)</code></td><td><code>a.remove(0)</code></td></tr>
+    <tr><td><code>count($a)</code> / <code>empty($a)</code></td><td><code>a.len()</code> / <code>a.is_empty()</code></td></tr>
+    <tr><td><code>$a[10] ?? null</code></td><td><code>a.get(10)</code></td></tr>
+    <tr><td><code>foreach ($a as &amp;$x)</code></td><td><code>for x in &amp;mut a</code></td></tr>
+  </table>
+  One difference that bites: in PHP <code>$a[10]</code> on a short array gives a warning and <code>null</code>;
+  in Rust <code>a[10]</code> stops the program.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Start with <code>vec![3, 8, 1, 9, 4]</code>. Add <code>7</code> to the end, remove the element at index
+    <code>2</code>, then double every number with a <code>&amp;mut</code> loop. Print the final vector and its length.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut numbers = vec![3, 8, 1, 9, 4];
+    numbers.push(7);
+    numbers.remove(2);
+
+    for n in &amp;mut numbers {
+        *n *= 2;
+    }
+
+    println!("{:?}", numbers);
+    println!("Length: {}", numbers.len());
+}</code></pre>
+<pre class="output">[6, 16, 18, 8, 14]
+Length: 5</pre>
+  </details>
+
+  <p>
+    <strong>2.</strong> Given <code>vec!["Mon", "Tue", "Wed"]</code>, use <code>.get()</code> to print the day at index
+    <code>1</code> and at index <code>5</code> without the program crashing.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let days = vec!["Mon", "Tue", "Wed"];
+
+    for i in [1, 5] {
+        match days.get(i) {
+            Some(day) =&gt; println!("Day {}: {}", i, day),
+            None =&gt; println!("Day {}: does not exist", i),
+        }
+    }
+}</code></pre>
+<pre class="output">Day 1: Tue
+Day 5: does not exist</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

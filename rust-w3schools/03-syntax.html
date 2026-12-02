@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3. Rust Syntax · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="syntax">
+<main>
+<h1>Rust Syntax</h1>
+<p class="lead">The building blocks of every Rust program: the <code>main</code> function, curly braces, macros, and semicolons.</p>
+
+<h2>Anatomy of a program</h2>
+<pre><code class="rust">fn main() {
+    println!("Welcome to Rust syntax!");
+}</code></pre>
+<pre class="output">Welcome to Rust syntax!</pre>
+
+<p>Line by line:</p>
+<ul>
+  <li><code>fn</code> declares a <strong>function</strong>. <code>main</code> is a special name: it is where every Rust program starts running.</li>
+  <li>The empty parentheses <code>()</code> mean <code>main</code> takes no input.</li>
+  <li>The curly braces <code>{ }</code> wrap the function's <strong>body</strong> — the code that runs when the function is called.</li>
+  <li><code>println!("...")</code> prints text followed by a new line.</li>
+  <li>The semicolon <code>;</code> ends the statement.</li>
+  <li>The closing <code>}</code> ends <code>main</code>, and the program exits.</li>
+</ul>
+
+<h2>Macros: the <code>!</code> sign</h2>
+<p>
+  <code>println!</code> looks like a function call, but the <code>!</code> marks it as a <strong>macro</strong>. A macro is
+  code that writes code: the compiler expands it before compiling. That is how <code>println!</code> can accept any
+  number of values and still check, at compile time, that your text and values match up. Writing your own macros is
+  an advanced topic; for now, just remember the <code>!</code>.
+</p>
+<p>Forget the <code>!</code> and Rust looks for a normal function named <code>println</code>, which does not exist:</p>
+<pre class="error"><code class="rust">fn main() {
+    println("Hello");
+}</code></pre>
+<pre><code>error[E0423]: cannot find function `println` in this scope
+  = note: a macro named `println` exists in another namespace
+help: use `!` to invoke the macro</code></pre>
+<p>The compiler even tells you the fix: add the <code>!</code>.</p>
+
+<h2>Semicolons end statements</h2>
+<p>Each statement inside a function ends with <code>;</code>. Leave one out and the next line becomes a syntax error:</p>
+<pre class="error"><code class="rust">fn main() {
+    println!("Hello")
+    println!("World");
+}</code></pre>
+<pre><code>error: expected `;`, found `println`
+  |     println!("Hello")
+  |                      ^ help: add `;` here</code></pre>
+<div class="note">
+  <strong>Not every line needs one</strong>
+  Lines that open or close a block, like <code>fn main() {</code> and <code>}</code>, have no semicolon. Later, in
+  <a href="16-functions.html">Functions</a>, you will see that leaving off the semicolon on purpose has a special
+  meaning: it returns a value.
+</div>
+
+<h2>Whitespace and formatting</h2>
+<p>
+  The compiler ignores extra spaces, tabs, and line breaks. This one-line program is exactly the same as a
+  nicely indented one:
+</p>
+<pre><code class="rust">fn main() { println!("One"); println!("Line"); }</code></pre>
+<pre class="output">One
+Line</pre>
+<p>
+  It works, but it is hard to read. The convention is one statement per line and four spaces of indentation.
+  You do not have to do this by hand: <code>cargo fmt</code> (rustfmt) reformats your whole project to the
+  official style.
+</p>
+
+<h2>Case and naming</h2>
+<p>
+  Rust is <strong>case-sensitive</strong>: <code>main</code>, <code>Main</code>, and <code>MAIN</code> are three different
+  names, and only <code>main</code> is the entry point. Functions and variables use <code>snake_case</code>
+  (<code>print_total</code>, not <code>printTotal</code>); the compiler warns you if you break this convention.
+</p>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <ul>
+    <li>No <code>&lt;?php</code> opening tag — a <code>.rs</code> file is pure code.</li>
+    <li>PHP runs statements from the top of the file. In Rust, statements must live inside a function; the program starts at <code>main</code>.</li>
+    <li><code>function</code> becomes <code>fn</code>; <code>echo</code> becomes <code>println!</code>.</li>
+    <li>Semicolons and curly braces work the same way you already know.</li>
+    <li><code>cargo fmt</code> is Rust's Laravel Pint — one command, one standard style.</li>
+  </ul>
+  <pre><code class="php">&lt;?php
+function main() {
+    echo "Welcome to PHP syntax!\n";
+}
+main();</code></pre>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> This program has two syntax errors. Fix them so it prints two lines.</p>
+<pre class="error"><code class="rust">fn main() {
+    println("Rust is strict")
+    println!("but helpful");
+}</code></pre>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    println!("Rust is strict");
+    println!("but helpful");
+}</code></pre>
+<pre class="output">Rust is strict
+but helpful</pre>
+    <p>The first line was missing both the <code>!</code> and the <code>;</code>.</p>
+  </details>
+
+  <p><strong>2.</strong> Write a program that prints three lines: a fruit, a city, and a number. Then squeeze the whole program onto one line and check that the output does not change.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() { println!("Mango"); println!("Hue"); println!("7"); }</code></pre>
+<pre class="output">Mango
+Hue
+7</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

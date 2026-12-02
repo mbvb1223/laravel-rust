@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>14. Rust While Loops · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="while-loops">
+<main>
+<h1>Rust While Loops</h1>
+<p class="lead">Repeat a block as long as a condition stays <code>true</code>, and control it with <code>break</code> and <code>continue</code>.</p>
+
+<h2>The while loop</h2>
+<p>A <code>while</code> loop checks its condition <strong>before every round</strong>. If the condition is <code>true</code>, the body runs; as soon as it is <code>false</code>, the loop ends.</p>
+
+<pre><code class="rust">fn main() {
+    let mut seconds = 5;
+
+    while seconds &gt; 0 {
+        println!("{seconds}...");
+        seconds -= 1;
+    }
+
+    println!("Liftoff!");
+}</code></pre>
+<pre class="output">5...
+4...
+3...
+2...
+1...
+Liftoff!</pre>
+
+<ul>
+  <li>The counter must be <code>mut</code>, because the loop changes it.</li>
+  <li>Something inside the body must eventually make the condition <code>false</code> — here, <code>seconds -= 1</code>. Without it, the loop would never end.</li>
+</ul>
+
+<h2>When the condition is false from the start</h2>
+<p>Because the condition is checked first, a <code>while</code> loop may run <strong>zero</strong> times:</p>
+
+<pre><code class="rust">fn main() {
+    let mut tickets = 0;
+
+    while tickets &gt; 0 {
+        println!("Selling a ticket");
+        tickets -= 1;
+    }
+
+    println!("Tickets left: {tickets}");
+}</code></pre>
+<pre class="output">Tickets left: 0</pre>
+<p>The body never runs, so <code>"Selling a ticket"</code> is never printed.</p>
+
+<h2>Stop early with break</h2>
+<p><code>break</code> leaves the loop immediately, even if the condition is still <code>true</code>:</p>
+
+<pre><code class="rust">fn main() {
+    let mut n = 50;
+
+    while n &lt; 100 {
+        if n % 7 == 0 {
+            println!("First multiple of 7 from 50: {n}");
+            break;
+        }
+        n += 1;
+    }
+}</code></pre>
+<pre class="output">First multiple of 7 from 50: 56</pre>
+
+<h2>Skip a round with continue</h2>
+<p><code>continue</code> skips the rest of the current round and goes straight back to the condition check:</p>
+
+<pre><code class="rust">fn main() {
+    let mut n = 0;
+
+    while n &lt; 10 {
+        n += 1;
+        if n % 3 == 0 {
+            continue;
+        }
+        print!("{n} ");
+    }
+
+    println!();
+}</code></pre>
+<pre class="output">1 2 4 5 7 8 10</pre>
+<p>Multiples of 3 (3, 6, 9) are skipped. <code>print!</code> stays on the same line, and the final <code>println!()</code> just ends the line.</p>
+
+<div class="warn">
+  <strong>Update the counter before continue</strong>
+  Notice that <code>n += 1</code> comes <em>before</em> the <code>continue</code>. If you put it at the bottom of the body,
+  <code>continue</code> would jump over it and <code>n</code> would get stuck on the first multiple of 3 — here that is
+  <code>0</code> itself, so the loop would hang right away.
+</div>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <table>
+    <tr><th></th><th>PHP</th><th>Rust</th></tr>
+    <tr><td>Syntax</td><td><code>while ($i &lt; 5) { $i++; }</code></td><td><code>while i &lt; 5 { i += 1; }</code></td></tr>
+    <tr><td>Infinite loop</td><td><code>while (true)</code></td><td><code>loop</code> (see <a href="13-loops.html">Loops</a>)</td></tr>
+    <tr><td>Run body at least once</td><td><code>do { ... } while ($x);</code></td><td>No <code>do..while</code>; use <code>loop</code> with a <code>break</code> at the end</td></tr>
+    <tr><td>Break out of nested loops</td><td><code>break 2;</code></td><td>Loop labels (see <a href="15-for-loops.html">For Loops</a>)</td></tr>
+  </table>
+  <pre><code class="php">&lt;?php
+$seconds = 5;
+while ($seconds &gt; 0) {
+    echo "$seconds...\n";
+    $seconds--;
+}</code></pre>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Add up the digits of <code>9045</code> with a <code>while</code> loop. Hint: <code>n % 10</code> gives the
+    last digit and <code>n /= 10</code> removes it (remember: integer division drops the fraction).
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut n = 9045;
+    let mut sum = 0;
+
+    while n &gt; 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+
+    println!("Sum of digits: {sum}");
+}</code></pre>
+<pre class="output">Sum of digits: 18</pre>
+  </details>
+
+  <p>
+    <strong>2.</strong> Start with <code>n = 6</code>. While <code>n</code> is not 1: if it is even, halve it; if it is odd,
+    make it <code>3 * n + 1</code>. Print every value on one line and count the steps.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let mut n = 6;
+    let mut steps = 0;
+
+    print!("{n}");
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+        print!(" -&gt; {n}");
+    }
+    println!();
+
+    println!("Steps: {steps}");
+}</code></pre>
+<pre class="output">6 -&gt; 3 -&gt; 10 -&gt; 5 -&gt; 16 -&gt; 8 -&gt; 4 -&gt; 2 -&gt; 1
+Steps: 8</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

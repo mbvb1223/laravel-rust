@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>17. Rust Scope · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="scope">
+<main>
+<h1>Rust Scope</h1>
+<p class="lead">Where a variable can be used, when it disappears, and how shadowing works inside nested blocks.</p>
+
+<h2>What is scope?</h2>
+<p>
+  The <strong>scope</strong> of a variable is the part of the code where you can use it. In Rust the rule is simple:
+  a variable lives from its <code>let</code> until the closing <code>}</code> of the <strong>block</strong> it was created in.
+  A block is any code between curly braces <code>{ }</code> — a function body, an <code>if</code> branch, a loop body,
+  or a bare block you write yourself.
+</p>
+
+<pre><code class="rust">fn main() {
+    let outer = 10;
+    {
+        let inner = 20;
+        println!("Inside the block: outer = {}, inner = {}", outer, inner);
+    }
+    println!("Outside the block: outer = {}", outer);
+}</code></pre>
+<pre class="output">Inside the block: outer = 10, inner = 20
+Outside the block: outer = 10</pre>
+
+<p>An inner block can see the variables around it. The outside cannot see into the block: after the <code>}</code>, <code>inner</code> no longer exists.</p>
+
+<h2>Variables inside a function</h2>
+<p>A variable created in a function belongs to that function only. Nobody else can reach it:</p>
+
+<pre class="error"><code class="rust">fn calculate() {
+    let total = 5 * 8;
+    println!("Inside calculate: {}", total);
+}
+
+fn main() {
+    calculate();
+    println!("In main: {}", total);
+}</code></pre>
+
+<pre><code>error[E0425]: cannot find value `total` in this scope
+8 |     println!("In main: {}", total);
+  |                             ^^^^^ not found in this scope</code></pre>
+
+<p>To get a value out of a function, <strong>return</strong> it. To get a value into a function, pass it as a <strong>parameter</strong>:</p>
+
+<pre><code class="rust">fn calculate(a: i32, b: i32) -&gt; i32 {
+    let total = a * b;
+    total
+}
+
+fn main() {
+    let total = calculate(5, 8);
+    println!("In main: {}", total);
+}</code></pre>
+<pre class="output">In main: 40</pre>
+
+<p>
+  The two <code>total</code> variables are completely separate — each lives in its own function. Only
+  <a href="08-constants.html">constants</a> declared outside any function are visible everywhere.
+</p>
+
+<h2>Variables inside a block</h2>
+<p>The same rule applies to <code>if</code> branches and loop bodies:</p>
+
+<pre class="error"><code class="rust">fn main() {
+    let score = 82;
+    if score &gt;= 50 {
+        let result = "pass";
+    }
+    println!("{}", result);
+}</code></pre>
+
+<pre><code>error[E0425]: cannot find value `result` in this scope
+6 |     println!("{}", result);
+  |                    ^^^^^^
+help: the binding `result` is available in a different scope in the same function</code></pre>
+
+<p>The fix is to create the variable in the outer scope. Because <code>if</code> is an expression, this is short:</p>
+
+<pre><code class="rust">fn main() {
+    let score = 82;
+    let result = if score &gt;= 50 { "pass" } else { "fail" };
+    println!("{}", result);
+}</code></pre>
+<pre class="output">pass</pre>
+
+<p>Loop variables follow the rule too: in <code>for i in 1..=3 { ... }</code>, <code>i</code> exists only inside the loop body.</p>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  In PHP, only functions create a scope. <code>if</code> and loop blocks do not, so variables "leak" out of them:
+  <pre><code class="php">&lt;?php
+if (true) {
+    $result = "pass";
+}
+echo $result;   // works in PHP
+
+foreach ([1, 2, 3] as $n) {}
+echo $n;        // 3 — still alive after the loop</code></pre>
+  In Rust, <em>every</em> <code>{ }</code> is a scope, and both of these would be compile errors. Functions behave like
+  PHP functions: they cannot see the caller's variables (PHP would need <code>global</code> or <code>use</code>; Rust uses parameters).
+</div>
+
+<h2>Shadowing in the same scope</h2>
+<p>
+  You can declare a new variable with the same name as an existing one. The new one <strong>shadows</strong> (hides) the
+  old one from that point on. It is a brand new variable, so it can even have a different type:
+</p>
+
+<pre><code class="rust">fn main() {
+    let price = 100;
+    println!("Price: {}", price);
+    let price = price * 2;
+    println!("Doubled: {}", price);
+    let price = "sold out";
+    println!("Now: {}", price);
+}</code></pre>
+<pre class="output">Price: 100
+Doubled: 200
+Now: sold out</pre>
+
+<div class="note">
+  <strong>Shadowing vs <code>mut</code></strong>
+  <code>let mut x</code> lets you change the value of <em>one</em> variable, and the type must stay the same.
+  A second <code>let x</code> creates a <em>new</em> variable that happens to reuse the name, and the type may change.
+</div>
+
+<h2>Shadowing in an inner scope</h2>
+<p>
+  When you shadow inside an inner block, the new variable only lives until that block ends. After the <code>}</code>,
+  the outer variable is visible again, unchanged. Compare that with assigning to a <code>mut</code> variable, which
+  really changes the outer value:
+</p>
+
+<pre><code class="rust">fn main() {
+    let x = 5;
+    let mut y = 5;
+    {
+        let x = x * 10; // new x, hides the outer one
+        y = y * 10;     // changes the outer y
+        println!("Inside:  x = {}, y = {}", x, y);
+    }
+    println!("Outside: x = {}, y = {}", x, y);
+}</code></pre>
+<pre class="output">Inside:  x = 50, y = 50
+Outside: x = 5, y = 50</pre>
+
+<h2>The end of a scope frees memory</h2>
+<p>
+  When a variable goes out of scope, Rust automatically cleans it up — this is called <strong>dropping</strong>. For a
+  number there is nothing to clean, but a <code>String</code> (next lesson) owns memory, and that memory is freed right
+  at the closing brace:
+</p>
+
+<pre><code class="rust">fn main() {
+    let name = String::from("Khien");
+    {
+        let greeting = String::from("Hello");
+        println!("{}, {}!", greeting, name);
+    } // greeting is dropped here: its memory is freed
+    println!("Bye, {}!", name);
+} // name is dropped here</code></pre>
+<pre class="output">Hello, Khien!
+Bye, Khien!</pre>
+
+<p>
+  No garbage collector, no manual <code>free()</code>: the closing brace decides. This idea is the foundation of
+  <a href="19-ownership.html">Ownership</a>.
+</p>
+
+<h2>Why scope matters</h2>
+<ul>
+  <li>It tells you exactly where each variable can be used — and the compiler enforces it.</li>
+  <li>Short scopes avoid name clashes: two functions can both have a <code>total</code> without conflict.</li>
+  <li>It decides when memory is freed, with no runtime cost.</li>
+</ul>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> Without running it, predict the three lines this program prints. Then run it to check.</p>
+<pre><code class="rust">fn main() {
+    let level = 1;
+    {
+        let level = level + 1;
+        {
+            let level = level * 10;
+            println!("A: {}", level);
+        }
+        println!("B: {}", level);
+    }
+    println!("C: {}", level);
+}</code></pre>
+  <details>
+    <summary>Show solution</summary>
+<pre class="output">A: 20
+B: 2
+C: 1</pre>
+    <p>Each inner <code>let level</code> shadows the one outside it only until its block ends.</p>
+  </details>
+
+  <p><strong>2.</strong> This program does not compile. Fix it so it prints <code>Discount: 15</code> (and <code>Discount: 0</code> when <code>total</code> is 100 or less).</p>
+<pre class="error"><code class="rust">fn main() {
+    let total = 150;
+    if total &gt; 100 {
+        let discount = total / 10;
+    }
+    println!("Discount: {}", discount);
+}</code></pre>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn main() {
+    let total = 150;
+    let discount = if total &gt; 100 { total / 10 } else { 0 };
+    println!("Discount: {}", discount);
+}</code></pre>
+<pre class="output">Discount: 15</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>

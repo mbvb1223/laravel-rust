@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>16. Rust Functions · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="functions">
+<main>
+<h1>Rust Functions</h1>
+<p class="lead">Group code into named, reusable blocks that take inputs and give back a result.</p>
+
+<h2>What is a function?</h2>
+<p>
+  A function is a named block of code that only runs when you <strong>call</strong> it. You have already written one:
+  <code>main</code>, which Rust calls for you when the program starts. Every other function runs only when your code calls it.
+</p>
+
+<h2>Creating and calling a function</h2>
+<p>Use the <code>fn</code> keyword, a name, parentheses, and a body in curly braces. To call it, write its name followed by <code>()</code>:</p>
+
+<pre><code class="rust">fn say_hello() {
+    println!("Hello from a function!");
+}
+
+fn main() {
+    say_hello();
+    say_hello();
+}</code></pre>
+<pre class="output">Hello from a function!
+Hello from a function!</pre>
+
+<ul>
+  <li>Function names use <code>snake_case</code> (<code>say_hello</code>, not <code>sayHello</code>) — the compiler warns otherwise.</li>
+  <li>Order does not matter: a function can be defined before or after the code that calls it.</li>
+</ul>
+
+<h2>Parameters</h2>
+<p>
+  Parameters let you pass data into a function. Unlike PHP, every parameter <strong>must</strong> have a type, written
+  as <code>name: Type</code>:
+</p>
+
+<pre><code class="rust">fn greet(name: &amp;str) {
+    println!("Xin chào, {}!", name);
+}
+
+fn main() {
+    greet("Khien");
+    greet("Lan");
+}</code></pre>
+<pre class="output">Xin chào, Khien!
+Xin chào, Lan!</pre>
+
+<p>
+  <code>&amp;str</code> is Rust's type for a piece of text — you will learn exactly what the <code>&amp;</code> means in the
+  <a href="18-strings.html">Strings</a> and <a href="20-borrowing.html">Borrowing</a> lessons. Separate multiple
+  parameters with commas:
+</p>
+
+<pre><code class="rust">fn print_order(item: &amp;str, qty: u32, price: u32) {
+    println!("{} x {} = {} VND", qty, item, qty * price);
+}
+
+fn main() {
+    print_order("coffee", 2, 25000);
+    print_order("banh mi", 3, 20000);
+}</code></pre>
+<pre class="output">2 x coffee = 50000 VND
+3 x banh mi = 60000 VND</pre>
+
+<h2>Return values</h2>
+<p>To give a value back, declare the return type after an arrow <code>-&gt;</code> and use <code>return</code>:</p>
+
+<pre><code class="rust">fn add(a: i32, b: i32) -&gt; i32 {
+    return a + b;
+}
+
+fn main() {
+    let sum = add(3, 4);
+    println!("3 + 4 = {}", sum);
+}</code></pre>
+<pre class="output">3 + 4 = 7</pre>
+
+<p>
+  Idiomatic Rust usually leaves out <code>return</code>. The <strong>last expression</strong> in the body — written
+  <strong>without a semicolon</strong> — is the return value:
+</p>
+
+<pre><code class="rust">fn add(a: i32, b: i32) -&gt; i32 {
+    a + b
+}
+
+fn main() {
+    println!("10 + 5 = {}", add(10, 5));
+}</code></pre>
+<pre class="output">10 + 5 = 15</pre>
+
+<h2>Statements vs expressions</h2>
+<p>To understand why that semicolon matters, you need two words:</p>
+<ul>
+  <li>A <strong>statement</strong> performs an action and produces no value. It ends with <code>;</code> — for example <code>let x = 5;</code>.</li>
+  <li>An <strong>expression</strong> produces a value: <code>5</code>, <code>a + b</code>, <code>add(1, 2)</code>, an <code>if</code>/<code>else</code>, even a whole block <code>{ ... }</code>.</li>
+</ul>
+<p>A block's value is its last expression. That works anywhere, not only in functions:</p>
+
+<pre><code class="rust">fn main() {
+    let total = {
+        let price = 40;
+        let tax = 4;
+        price + tax
+    };
+    println!("Total: {}", total);
+}</code></pre>
+<pre class="output">Total: 44</pre>
+
+<p>Adding <code>;</code> after the last expression turns it into a statement, so the function returns nothing:</p>
+
+<pre class="error"><code class="rust">fn add(a: i32, b: i32) -&gt; i32 {
+    a + b;
+}
+
+fn main() {
+    println!("{}", add(2, 3));
+}</code></pre>
+
+<pre><code>error[E0308]: mismatched types
+1 | fn add(a: i32, b: i32) -&gt; i32 {
+  |    ---                    ^^^ expected `i32`, found `()`
+  |    |
+  |    implicitly returns `()` as its body has no tail or `return` expression
+2 |     a + b;
+  |          - help: remove this semicolon to return this value</code></pre>
+
+<p>
+  <code>()</code> (say "unit") is Rust's "no value". The function promised an <code>i32</code> but its body produced
+  <code>()</code>. The compiler even tells you the fix: remove the semicolon.
+</p>
+
+<div class="note">
+  <strong>Functions without <code>-&gt;</code></strong>
+  A function with no return type, like <code>say_hello</code>, returns <code>()</code>. That is why you never write
+  <code>-&gt; void</code> in Rust.
+</div>
+
+<h2>Returning early</h2>
+<p><code>return</code> is still useful to leave a function before the end, for example to handle a special case first:</p>
+
+<pre><code class="rust">fn safe_divide(a: i32, b: i32) -&gt; i32 {
+    if b == 0 {
+        return 0;
+    }
+    a / b
+}
+
+fn main() {
+    println!("{}", safe_divide(10, 2));
+    println!("{}", safe_divide(10, 0));
+}</code></pre>
+<pre class="output">5
+0</pre>
+
+<p>Since <code>if</code>/<code>else</code> is an expression, it can be the last expression of a function too — each branch gives the value:</p>
+
+<pre><code class="rust">fn grade(score: u32) -&gt; char {
+    if score &gt;= 80 {
+        'A'
+    } else if score &gt;= 50 {
+        'B'
+    } else {
+        'C'
+    }
+}
+
+fn main() {
+    println!("{} {} {}", grade(91), grade(65), grade(30));
+}</code></pre>
+<pre class="output">A B C</pre>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  <pre><code class="php">&lt;?php
+function add(int $a, int $b): int {
+    return $a + $b;
+}
+echo add(3, 4);</code></pre>
+  <ul>
+    <li><code>function</code> becomes <code>fn</code>; <code>: int</code> becomes <code>-&gt; i32</code>; no <code>$</code> on names.</li>
+    <li>Parameter types are <strong>required</strong>, not optional hints, and checked at compile time.</li>
+    <li>No default parameter values and no named arguments — call with every argument, in order.</li>
+    <li>The last expression without <code>;</code> is returned; PHP always needs <code>return</code>.</li>
+  </ul>
+</div>
+
+<h2>Why use functions?</h2>
+<ul>
+  <li><strong>Organize</strong> — split a long <code>main</code> into small pieces with clear names.</li>
+  <li><strong>Reuse</strong> — write the logic once, call it many times.</li>
+  <li><strong>Readability</strong> — <code>safe_divide(a, b)</code> says what it does; the body says how.</li>
+</ul>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p><strong>1.</strong> Write <code>fn square(n: i32) -&gt; i32</code> without using <code>return</code>, then use a <code>for</code> loop to print the squares of 1 to 5.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn square(n: i32) -&gt; i32 {
+    n * n
+}
+
+fn main() {
+    for i in 1..=5 {
+        println!("{} squared is {}", i, square(i));
+    }
+}</code></pre>
+<pre class="output">1 squared is 1
+2 squared is 4
+3 squared is 9
+4 squared is 16
+5 squared is 25</pre>
+  </details>
+
+  <p><strong>2.</strong> Write <code>fn max(a: i32, b: i32) -&gt; i32</code> whose body is a single <code>if</code>/<code>else</code> expression. Print <code>max(3, 9)</code> and <code>max(-2, -7)</code>.</p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn max(a: i32, b: i32) -&gt; i32 {
+    if a &gt; b { a } else { b }
+}
+
+fn main() {
+    println!("{}", max(3, 9));
+    println!("{}", max(-2, -7));
+}</code></pre>
+<pre class="output">9
+-2</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
