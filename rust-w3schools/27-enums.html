@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>27. Rust Enums · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="enums">
+<main>
+<h1>Rust Enums</h1>
+<p class="lead">An enum is a type whose value is exactly one of a fixed list of variants, and each variant can carry its own data.</p>
+
+<h2>What is an Enum?</h2>
+<p>
+  An <strong>enum</strong> (short for <em>enumeration</em>) lists every possible value a type can have. Each possible
+  value is called a <strong>variant</strong>. Good fits: directions (north, east, south, west), order statuses
+  (pending, shipped, delivered), or the result of an operation (success or error).
+</p>
+
+<h2>Create an Enum</h2>
+<p>Define an enum with the <code>enum</code> keyword and list the variants. Refer to a variant with <code>EnumName::Variant</code>:</p>
+
+<pre><code class="rust">enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+let heading = Direction::North;</code></pre>
+
+<p>
+  <code>heading</code> has the type <code>Direction</code>, and its value can only ever be one of those four variants
+  — never a typo like <code>"Nrth"</code>, never an empty string.
+</p>
+
+<h2>Match on Enum Values</h2>
+<p>Enums and <a href="12-match.html"><code>match</code></a> are made for each other. Write one arm per variant:</p>
+
+<pre><code class="rust">enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+fn describe(dir: Direction) {
+    match dir {
+        Direction::North =&gt; println!("Going up"),
+        Direction::East =&gt; println!("Going right"),
+        Direction::South =&gt; println!("Going down"),
+        Direction::West =&gt; println!("Going left"),
+    }
+}
+
+fn main() {
+    let route = [Direction::North, Direction::North, Direction::East, Direction::West];
+
+    for step in route {
+        describe(step);
+    }
+
+    describe(Direction::South);
+}</code></pre>
+<pre class="output">Going up
+Going up
+Going right
+Going left
+Going down</pre>
+
+<p>A <code>match</code> on an enum must cover <strong>every</strong> variant. Forget one and the program does not compile:</p>
+
+<pre class="error"><code class="rust">enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+fn describe(dir: Direction) {
+    match dir {
+        Direction::North =&gt; println!("Going up"),
+        Direction::East =&gt; println!("Going right"),
+        Direction::South =&gt; println!("Going down"),
+    }
+}
+
+fn main() {
+    describe(Direction::West);
+}</code></pre>
+
+<pre><code>error[E0004]: non-exhaustive patterns: `Direction::West` not covered</code></pre>
+
+<p>
+  This is a big safety win: add a new variant later and the compiler points at every <code>match</code> you need to
+  update. If you really want "everything else", add a <code>_ =&gt; ...</code> arm.
+</p>
+
+<h2>Enums with Data</h2>
+<p>
+  Variants can carry values, and each variant can carry <strong>different</strong> data. A variant can hold nothing,
+  unnamed values like a tuple, or named fields like a struct. <code>match</code> pulls the data back out:
+</p>
+
+<pre><code class="rust">enum Response {
+    Html(String),
+    Redirect { to: String, permanent: bool },
+    NotFound,
+}
+
+fn send(response: Response) {
+    match response {
+        Response::Html(body) =&gt; println!("200 OK: {}", body),
+        Response::Redirect { to, permanent } =&gt; {
+            let code = if permanent { 301 } else { 302 };
+            println!("{} Redirect to {}", code, to);
+        }
+        Response::NotFound =&gt; println!("404 Not Found"),
+    }
+}
+
+fn main() {
+    send(Response::Html(String::from("Welcome!")));
+    send(Response::Redirect {
+        to: String::from("/login"),
+        permanent: false,
+    });
+    send(Response::NotFound);
+}</code></pre>
+<pre class="output">200 OK: Welcome!
+302 Redirect to /login
+404 Not Found</pre>
+
+<p>
+  A <code>Response</code> is always exactly one of the three. You can never get a "redirect without a URL" or an
+  "HTML page with a redirect target" — invalid combinations simply cannot be built.
+</p>
+
+<h2>Methods on Enums</h2>
+<p>Just like <a href="26-structs.html">structs</a>, enums can have an <code>impl</code> block and <code>#[derive(Debug)]</code>:</p>
+
+<pre><code class="rust">#[derive(Debug)]
+enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Direction {
+    fn turn_right(&amp;self) -&gt; Direction {
+        match self {
+            Direction::North =&gt; Direction::East,
+            Direction::East =&gt; Direction::South,
+            Direction::South =&gt; Direction::West,
+            Direction::West =&gt; Direction::North,
+        }
+    }
+}
+
+fn main() {
+    let mut heading = Direction::North;
+
+    for _ in 0..3 {
+        heading = heading.turn_right();
+        println!("Now facing {:?}", heading);
+    }
+}</code></pre>
+<pre class="output">Now facing East
+Now facing South
+Now facing West</pre>
+
+<h2>Option: a Value or Nothing</h2>
+<p>
+  Rust has no <code>null</code>. When a value might be missing, the standard library uses this enum:
+</p>
+
+<pre><code class="rust">enum Option&lt;T&gt; {
+    Some(T),
+    None,
+}</code></pre>
+
+<p>
+  <code>T</code> stands for "any type", so <code>Option&lt;i32&gt;</code> is "an <code>i32</code> or nothing". It is
+  built in, so you write <code>Some(5)</code> and <code>None</code> directly. You have already met it:
+  <code>vec.get()</code>, <code>vec.pop()</code> and <code>map.get()</code> all return an <code>Option</code>.
+</p>
+
+<pre><code class="rust">fn safe_divide(a: i32, b: i32) -&gt; Option&lt;i32&gt; {
+    if b == 0 {
+        None
+    } else {
+        Some(a / b)
+    }
+}
+
+fn main() {
+    for b in [2, 0] {
+        match safe_divide(10, b) {
+            Some(result) =&gt; println!("10 / {} = {}", b, result),
+            None =&gt; println!("10 / {} is not allowed", b),
+        }
+    }
+}</code></pre>
+<pre class="output">10 / 2 = 5
+10 / 0 is not allowed</pre>
+
+<p>
+  An <code>Option&lt;i32&gt;</code> is <em>not</em> an <code>i32</code>: you cannot add 1 to it until you have checked
+  which variant it is. That is how Rust turns "forgot to check for null" into a compile error.
+</p>
+
+<div class="warn">
+  <strong>Careful with unwrap()</strong>
+  <code>safe_divide(10, 0).unwrap()</code> gives you the value inside <code>Some</code>, but on <code>None</code> it
+  panics with <code>called `Option::unwrap()` on a `None` value</code>. Prefer <code>match</code> or
+  <code>if let</code> until you are sure the value is there.
+</div>
+
+<h2>Result: Success or Error</h2>
+<p>For operations that can fail with a reason, the standard library has a second built-in enum:</p>
+
+<pre><code class="rust">enum Result&lt;T, E&gt; {
+    Ok(T),
+    Err(E),
+}</code></pre>
+
+<p><code>Ok</code> holds the successful value of type <code>T</code>; <code>Err</code> holds an error of type <code>E</code>:</p>
+
+<pre><code class="rust">fn withdraw(balance: u32, amount: u32) -&gt; Result&lt;u32, String&gt; {
+    if amount &gt; balance {
+        Err(format!("cannot take {} from a balance of {}", amount, balance))
+    } else {
+        Ok(balance - amount)
+    }
+}
+
+fn main() {
+    for amount in [30, 500] {
+        match withdraw(100, amount) {
+            Ok(left) =&gt; println!("Success, {} left", left),
+            Err(message) =&gt; println!("Error: {}", message),
+        }
+    }
+}</code></pre>
+<pre class="output">Success, 70 left
+Error: cannot take 500 from a balance of 100</pre>
+
+<p>
+  <code>format!</code> works like <code>println!</code> but returns the text as a <code>String</code> instead of
+  printing it. Many standard functions return <code>Result</code> — for example <code>"42".parse::&lt;i32&gt;()</code>
+  gives <code>Ok(42)</code>, while <code>"abc".parse::&lt;i32&gt;()</code> gives an <code>Err</code>.
+</p>
+
+<h2>Why Use Enums?</h2>
+<ul>
+  <li>Group a fixed set of related values into one type.</li>
+  <li>Attach exactly the right data to each case, so invalid states cannot exist.</li>
+  <li><code>match</code> forces you to handle every case — the compiler reminds you when one is new.</li>
+  <li><code>Option</code> and <code>Result</code> replace <code>null</code> and exceptions with values you must check.</li>
+</ul>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  PHP 8.1 enums look similar at first:
+  <pre><code class="php">&lt;?php
+enum Status: string {
+    case Active = 'active';
+    case Banned = 'banned';
+}
+
+echo match (Status::Active) {
+    Status::Active =&gt; 'Welcome',
+    Status::Banned =&gt; 'Go away',
+};</code></pre>
+  <ul>
+    <li>A PHP case can only have one fixed backing value. A Rust variant can carry <strong>different data per value</strong>, like <code>Html(String)</code> or <code>Redirect { to, permanent }</code>.</li>
+    <li>A PHP <code>match</code> with a missing case throws <code>UnhandledMatchError</code> at run time; Rust refuses to compile.</li>
+    <li><code>?User</code> (nullable) becomes <code>Option&lt;User&gt;</code>, and <code>throw new Exception(...)</code> usually becomes returning <code>Err(...)</code>.</li>
+  </ul>
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Write <code>fn grade(score: u32) -&gt; Result&lt;char, String&gt;</code>: return
+    <code>'A'</code> for 90 and above, <code>'B'</code> for 70 and above, <code>'C'</code> otherwise, and an
+    <code>Err</code> if the score is above 100. Print the result for 95, 72, 40 and 120.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">fn grade(score: u32) -&gt; Result&lt;char, String&gt; {
+    if score &gt; 100 {
+        Err(format!("{} is not a valid score", score))
+    } else if score &gt;= 90 {
+        Ok('A')
+    } else if score &gt;= 70 {
+        Ok('B')
+    } else {
+        Ok('C')
+    }
+}
+
+fn main() {
+    for score in [95, 72, 40, 120] {
+        match grade(score) {
+            Ok(letter) =&gt; println!("{} -&gt; {}", score, letter),
+            Err(message) =&gt; println!("{} -&gt; Error: {}", score, message),
+        }
+    }
+}</code></pre>
+<pre class="output">95 -&gt; A
+72 -&gt; B
+40 -&gt; C
+120 -&gt; Error: 120 is not a valid score</pre>
+  </details>
+
+  <p>
+    <strong>2.</strong> Final challenge — put it all together. Create an enum <code>Status</code>
+    (<code>Todo</code>, <code>InProgress</code>, <code>Done</code>) and a struct <code>Task</code> with a
+    <code>title</code> and a <code>status</code>. Store three tasks in a vector, print each one with a checkbox that
+    depends on its status, and finish with how many tasks are done.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">enum Status {
+    Todo,
+    InProgress,
+    Done,
+}
+
+struct Task {
+    title: String,
+    status: Status,
+}
+
+impl Task {
+    fn new(title: &amp;str, status: Status) -&gt; Self {
+        Self {
+            title: String::from(title),
+            status,
+        }
+    }
+}
+
+fn main() {
+    let tasks = vec![
+        Task::new("Learn arrays", Status::Done),
+        Task::new("Learn enums", Status::InProgress),
+        Task::new("Build a CLI app", Status::Todo),
+    ];
+
+    let mut done = 0;
+
+    for task in &amp;tasks {
+        let checkbox = match task.status {
+            Status::Todo =&gt; "[ ]",
+            Status::InProgress =&gt; "[~]",
+            Status::Done =&gt; {
+                done += 1;
+                "[x]"
+            }
+        };
+        println!("{} {}", checkbox, task.title);
+    }
+
+    println!("{}/{} done", done, tasks.len());
+}</code></pre>
+<pre class="output">[x] Learn arrays
+[~] Learn enums
+[ ] Build a CLI app
+1/3 done</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
