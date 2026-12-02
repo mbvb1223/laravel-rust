@@ -1,4 +1,5 @@
 {
+  "id": "laravel-rust",
   "title": { "vi": "Học Laravel for Rust", "en": "Learning Laravel for Rust" },
   "sections": [
     {

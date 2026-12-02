@@ -214,13 +214,13 @@ const lessons = manifest.sections.flatMap((section) =>
 const core = lessons.filter((lesson) => !lesson.optional);
 
 const store = {
-    get lang() { return localStorage.getItem('lr.lang') || 'vi'; },
-    set lang(value) { localStorage.setItem('lr.lang', value); },
+    get lang() { return localStorage.getItem(`${manifest.id}.lang`) || 'vi'; },
+    set lang(value) { localStorage.setItem(`${manifest.id}.lang`, value); },
     get progress() {
-        const saved = JSON.parse(localStorage.getItem('lr.progress') || 'null');
+        const saved = JSON.parse(localStorage.getItem(`${manifest.id}.progress`) ?? localStorage.getItem('lr.progress') ?? 'null');
         return saved ?? Object.fromEntries(lessons.filter((l) => l.done).map((l) => [l.id, true]));
     },
-    set progress(value) { localStorage.setItem('lr.progress', JSON.stringify(value)); },
+    set progress(value) { localStorage.setItem(`${manifest.id}.progress`, JSON.stringify(value)); },
 };
 
 const isDone = (id) => !!store.progress[id];
