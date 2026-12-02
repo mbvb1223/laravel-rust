@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>25. Rust HashMap · Rust Lessons</title>
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/lessons.js" defer></script>
+</head>
+<body data-lesson="hashmap">
+<main>
+<h1>Rust HashMap</h1>
+<p class="lead">A HashMap stores key/value pairs so you can look a value up by its key.</p>
+
+<h2>What is a HashMap?</h2>
+<p>
+  A <strong>HashMap</strong> is a collection of <em>key → value</em> pairs, like a dictionary: you look up a word (the
+  key) to find its meaning (the value). Lookups are fast no matter how many pairs are stored.
+</p>
+<p>HashMap is not loaded automatically, so you import it at the top of the file:</p>
+
+<pre><code class="rust">use std::collections::HashMap;</code></pre>
+
+<h2>Create a HashMap</h2>
+<p>Create an empty map with <code>HashMap::new()</code> and add pairs with <code>insert(key, value)</code>:</p>
+
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let mut capitals = HashMap::new();
+
+    capitals.insert("Vietnam", "Hanoi");
+    capitals.insert("Japan", "Tokyo");
+    capitals.insert("France", "Paris");
+
+    println!("Stored {} countries", capitals.len());
+}</code></pre>
+<pre class="output">Stored 3 countries</pre>
+
+<p>
+  Rust infers the type from the first <code>insert</code>: <code>HashMap&lt;&amp;str, &amp;str&gt;</code>. All keys
+  must share one type, and all values must share one type.
+</p>
+
+<h2>Access Values</h2>
+<p>
+  <code>.get(key)</code> returns an <code>Option</code>: <code>Some(value)</code> if the key exists, <code>None</code>
+  if it does not. Handle it with <code>match</code>, or with <code>if let</code> — a shorter form for when you only
+  care about the <code>Some</code> case:
+</p>
+
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let mut capitals = HashMap::new();
+    capitals.insert("Vietnam", "Hanoi");
+    capitals.insert("Japan", "Tokyo");
+
+    match capitals.get("Vietnam") {
+        Some(city) =&gt; println!("Capital of Vietnam: {}", city),
+        None =&gt; println!("Vietnam not found"),
+    }
+
+    if let Some(city) = capitals.get("Brazil") {
+        println!("Capital of Brazil: {}", city);
+    } else {
+        println!("Brazil not found");
+    }
+
+    println!("Has Japan? {}", capitals.contains_key("Japan"));
+}</code></pre>
+<pre class="output">Capital of Vietnam: Hanoi
+Brazil not found
+Has Japan? true</pre>
+
+<p>
+  You can also write <code>capitals["Japan"]</code>. It is shorter, but it <strong>panics</strong> if the key is
+  missing, so only use it when you are sure the key exists.
+</p>
+
+<h2>Update Values</h2>
+<p>Keys are unique. Inserting a key that already exists <strong>replaces</strong> its old value:</p>
+
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let mut stock = HashMap::new();
+    stock.insert("apple", 10);
+    stock.insert("apple", 25);
+
+    println!("apple: {}", stock["apple"]);
+    println!("entries: {}", stock.len());
+}</code></pre>
+<pre class="output">apple: 25
+entries: 1</pre>
+
+<p>
+  To insert a value <em>only if the key is missing</em>, use <code>entry(key).or_insert(default)</code>. It returns a
+  mutable reference to the value — new or existing — so you can change it in place. This is the classic way to count
+  things:
+</p>
+
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let words = ["red", "blue", "red", "green", "red", "blue"];
+    let mut counts = HashMap::new();
+
+    for word in words {
+        let count = counts.entry(word).or_insert(0);
+        *count += 1;
+    }
+
+    println!("red: {}", counts["red"]);
+    println!("blue: {}", counts["blue"]);
+    println!("green: {}", counts["green"]);
+}</code></pre>
+<pre class="output">red: 3
+blue: 2
+green: 1</pre>
+
+<p>
+  The first time <code>"red"</code> is seen, <code>or_insert(0)</code> creates it with <code>0</code>; every time after,
+  it returns the existing count. <code>*count += 1</code> then increases the value inside the map.
+</p>
+
+<h2>Remove Values</h2>
+<p><code>.remove(key)</code> deletes a pair and returns the removed value as an <code>Option</code>:</p>
+
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let mut sessions = HashMap::new();
+    sessions.insert("alice", 3);
+    sessions.insert("bob", 1);
+
+    println!("Removed: {:?}", sessions.remove("bob"));
+    println!("Removed again: {:?}", sessions.remove("bob"));
+    println!("Left: {}", sessions.len());
+}</code></pre>
+<pre class="output">Removed: Some(1)
+Removed again: None
+Left: 1</pre>
+
+<h2>Loop Through a HashMap</h2>
+<p>Loop over <code>&amp;map</code> to get each pair as a <code>(key, value)</code> tuple:</p>
+
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let mut capitals = HashMap::new();
+    capitals.insert("Vietnam", "Hanoi");
+    capitals.insert("Japan", "Tokyo");
+    capitals.insert("France", "Paris");
+
+    for (country, city) in &amp;capitals {
+        println!("{} -&gt; {}", country, city);
+    }
+}</code></pre>
+
+<div class="warn">
+  <strong>The order is not guaranteed</strong>
+  A HashMap does not remember insertion order. Run the program above a few times: the countries may come out in a
+  different order each run. Never rely on it.
+</div>
+
+<p>When you need a stable order, collect the keys into a vector, sort it, and look each key up:</p>
+
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let mut capitals = HashMap::new();
+    capitals.insert("Vietnam", "Hanoi");
+    capitals.insert("Japan", "Tokyo");
+    capitals.insert("France", "Paris");
+
+    let mut countries: Vec&lt;_&gt; = capitals.keys().collect();
+    countries.sort();
+
+    for country in countries {
+        println!("{} -&gt; {}", country, capitals[country]);
+    }
+}</code></pre>
+<pre class="output">France -&gt; Paris
+Japan -&gt; Tokyo
+Vietnam -&gt; Hanoi</pre>
+
+<p>
+  <code>.keys()</code> gives every key and <code>.collect()</code> gathers them into a vector. <code>Vec&lt;_&gt;</code>
+  means "a vector — Rust, you work out the element type".
+</p>
+
+<div class="note">
+  <strong>Need sorted keys all the time?</strong>
+  <code>std::collections::BTreeMap</code> has the same methods (<code>insert</code>, <code>get</code>,
+  <code>remove</code>, <code>entry</code>, ...) but always iterates in sorted key order.
+</div>
+
+<h2>Why Use a HashMap?</h2>
+<ul>
+  <li>Find a value by a meaningful key (a username, a product code) instead of a position number.</li>
+  <li>Lookups stay fast even with many thousands of entries.</li>
+  <li>Keep related data together: settings, caches, counters, lookup tables.</li>
+</ul>
+
+<div class="php">
+  <strong>Coming from PHP</strong>
+  A HashMap is PHP's associative array:
+  <table>
+    <tr><th>PHP</th><th>Rust</th></tr>
+    <tr><td><code>$m['vn'] = 'Hanoi';</code></td><td><code>m.insert("vn", "Hanoi");</code></td></tr>
+    <tr><td><code>$m['vn'] ?? null</code></td><td><code>m.get("vn")</code></td></tr>
+    <tr><td><code>array_key_exists('vn', $m)</code></td><td><code>m.contains_key("vn")</code></td></tr>
+    <tr><td><code>unset($m['vn']);</code></td><td><code>m.remove("vn");</code></td></tr>
+    <tr><td><code>$c[$w] = ($c[$w] ?? 0) + 1;</code></td><td><code>*c.entry(w).or_insert(0) += 1;</code></td></tr>
+    <tr><td><code>foreach ($m as $k =&gt; $v)</code></td><td><code>for (k, v) in &amp;m</code></td></tr>
+  </table>
+  Two differences: PHP arrays <strong>keep insertion order</strong>, a Rust HashMap does not; and every key and value
+  must have the same type, so no mixing <code>int</code> and <code>string</code> keys.
+</div>
+
+<section class="exercise">
+  <h2>Exercise</h2>
+  <p>
+    <strong>1.</strong> Count the votes in <code>["Tea", "Coffee", "Tea", "Juice", "Tea", "Coffee"]</code> with
+    <code>entry().or_insert()</code>, then print the results sorted by drink name.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">use std::collections::HashMap;
+
+fn main() {
+    let votes = ["Tea", "Coffee", "Tea", "Juice", "Tea", "Coffee"];
+    let mut totals = HashMap::new();
+
+    for drink in votes {
+        *totals.entry(drink).or_insert(0) += 1;
+    }
+
+    let mut drinks: Vec&lt;_&gt; = totals.keys().collect();
+    drinks.sort();
+
+    for drink in drinks {
+        println!("{}: {}", drink, totals[drink]);
+    }
+}</code></pre>
+<pre class="output">Coffee: 2
+Juice: 1
+Tea: 3</pre>
+  </details>
+
+  <p>
+    <strong>2.</strong> Write a function <code>print_price(prices: &amp;HashMap&lt;&amp;str, i32&gt;, item: &amp;str)</code>
+    that prints the price of an item, or a message if the shop does not sell it. Call it for one item that exists and one
+    that does not.
+  </p>
+  <details>
+    <summary>Show solution</summary>
+<pre><code class="rust">use std::collections::HashMap;
+
+fn print_price(prices: &amp;HashMap&lt;&amp;str, i32&gt;, item: &amp;str) {
+    match prices.get(item) {
+        Some(price) =&gt; println!("{} costs {}", item, price),
+        None =&gt; println!("{} is not sold here", item),
+    }
+}
+
+fn main() {
+    let mut prices = HashMap::new();
+    prices.insert("bread", 20);
+    prices.insert("milk", 15);
+
+    print_price(&amp;prices, "milk");
+    print_price(&amp;prices, "cheese");
+}</code></pre>
+<pre class="output">milk costs 15
+cheese is not sold here</pre>
+  </details>
+</section>
+</main>
+</body>
+</html>
