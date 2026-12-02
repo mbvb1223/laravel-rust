@@ -1,7 +1,7 @@
 use laravel::db::seeder;
 use laravel::model::create;
 
-use crate::models::User;
+use crate::models::{Post, User};
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
@@ -10,6 +10,18 @@ pub async fn database() -> laravel::Result<()> {
     create!(User::factory() {
         name: "Test User",
         email: "test@example.com",
+    })
+    .await?;
+
+    create!(Post {
+        title: "Hello Rust",
+        body: "First post from the seeder.",
+    })
+    .await?;
+
+    create!(Post {
+        title: "Second post",
+        body: "Laravel for Rust feels like Laravel.",
     })
     .await?;
 
