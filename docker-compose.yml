@@ -3,8 +3,17 @@ name: laravel-rust
 services:
   app:
     build: docker/dev
+    working_dir: /workspace/app
+    command: laravel dev
+    ports:
+      - "8686:8000"
+      - "5173:5173"
     volumes:
       - .:/workspace
+      - cargo-registry:/usr/local/cargo/registry
+      - cargo-build:/usr/local/cargo/build
+    depends_on:
+      - postgres
 
   postgres:
     image: postgres:18-alpine
@@ -17,4 +26,6 @@ services:
       - postgres:/var/lib/postgresql
 
 volumes:
+  cargo-registry:
+  cargo-build:
   postgres:
