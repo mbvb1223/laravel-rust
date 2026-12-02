@@ -48,7 +48,7 @@
     println!("Last: {}", colors[2]);
 }</code></pre>
 <pre class="output">First: red
-Last: green</pre>
+Last: blue</pre>
 
 <h2>Change Array Values</h2>
 <p>To change an element, the array must be declared with <code>mut</code>:</p>
@@ -142,11 +142,13 @@ Second prime: 3</pre>
   runs, the program stops with a <strong>panic</strong>:
 </p>
 
-<pre><code class="rust">let primes = [2, 3, 5, 7];
-let position = 10; // imagine this came from user input
-println!("{}", primes[position]);</code></pre>
+<pre><code class="rust">fn print_at(primes: [i32; 4], position: usize) {
+    println!("{}", primes[position]);
+}
 
-<pre><code>thread 'main' panicked at src/main.rs:3:16:
+// later: print_at([2, 3, 5, 7], 10);</code></pre>
+
+<pre><code>thread 'main' panicked at src/main.rs:2:20:
 index out of bounds: the len is 4 but the index is 10</code></pre>
 
 <p>
