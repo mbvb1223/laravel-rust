@@ -8,8 +8,8 @@ pub async fn database() -> laravel::Result<()> {
     // User::factory().count(10).create().await?;
 
     let user = create!(User::factory() {
-        name: "Test User",
-        email: "test@example.com",
+        name: "Khien",
+        email: "pckhien@gmail.com",
     })
     .await?;
 
