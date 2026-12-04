@@ -10,6 +10,7 @@ pub async fn database() -> laravel::Result<()> {
     let user = create!(User::factory() {
         name: "Khien",
         email: "pckhien@gmail.com",
+        password: "123456",
     })
     .await?;
 
