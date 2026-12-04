@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: laravel-rust
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: app
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: laravel-rust-db
+          property: connectionString
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: APP_DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: info
+      # Free plan has no background workers.
+      - key: QUEUE_CONNECTION
+        value: sync
+
+databases:
+  - name: laravel-rust-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
+    databaseName: laravel
+    ipAllowList: []

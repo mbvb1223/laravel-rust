@@ -20,6 +20,8 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
+            // Render's load balancer terminates HTTPS and sets X-Forwarded-*.
+            middleware.trust_proxies(["*"]);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware);
