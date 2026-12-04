@@ -1,3 +1,4 @@
+import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 
 import laravel from '../../images/laravel.svg';
@@ -9,11 +10,39 @@ interface Props {
 
 const docs = 'https://laravel.com/rust/docs';
 
+const routes = [
+    { href: '/hello/Khiên', note: 'Hello page' },
+    { href: '/posts', note: 'list posts' },
+    { href: '/posts/create', note: 'new post (login required)' },
+    { href: '/login', note: 'log in' },
+];
+
 export default function Welcome({ laravelVersion }: Props) {
     return (
         <>
             <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-white text-[#706f6c]">
                 <Terrain />
+
+                <main className="relative space-y-6 rounded-lg bg-white/80 px-8 py-6 text-[#1b1b18] shadow-sm">
+                    <h1 className="text-2xl font-medium">Hello, Khiên</h1>
+                    <ul className="space-y-2 text-sm">
+                        {routes.map(({ href, note }) => (
+                            <li key={href}>
+                                <Link href={href} className="font-mono underline">
+                                    {href}
+                                </Link>
+                                <span className="text-[#706f6c]"> — {note}</span>
+                            </li>
+                        ))}
+                        <li>
+                            {/* Not an Inertia page, so a full page load. */}
+                            <a href="/up" className="font-mono underline">
+                                /up
+                            </a>
+                            <span className="text-[#706f6c]"> — health check</span>
+                        </li>
+                    </ul>
+                </main>
 
                 <footer className="absolute inset-x-0 bottom-6 flex items-center justify-center gap-4">
                     <img
