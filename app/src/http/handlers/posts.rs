@@ -1,6 +1,6 @@
 use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::prelude::*;
 
 use crate::models::{Post, PostPolicy, User};
@@ -8,6 +8,15 @@ use crate::models::{Post, PostPolicy, User};
 #[laravel::input(fills = Post)]
 #[validate(authenticated)]
 pub struct NewPost {
+    #[validate(required, max_length(255))]
+    pub title: String,
+    #[validate(required)]
+    pub body: String,
+}
+
+#[laravel::input(fills = Post)]
+#[validate(authorize(PostPolicy::update, route("post")))]
+pub struct EditPost {
     #[validate(required, max_length(255))]
     pub title: String,
     #[validate(required)]
@@ -30,6 +39,18 @@ pub async fn store(
     Valid(input): Valid<NewPost>,
 ) -> laravel::Result<Redirect> {
     create!(Post { user: &user, ..input }).await?;
+
+    Ok(redirect!(index))
+}
+
+pub async fn edit(user: Authenticated<User>, post: Post) -> laravel::Result<Page> {
+    user.authorize(PostPolicy::update, &post).await?;
+
+    Ok(inertia::render("Posts/Edit", props! { post }))
+}
+
+pub async fn update(mut post: Post, Valid(input): Valid<EditPost>) -> laravel::Result<Redirect> {
+    update!(post { ..input }).await?;
 
     Ok(redirect!(index))
 }

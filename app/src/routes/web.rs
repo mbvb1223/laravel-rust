@@ -16,6 +16,8 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/posts/create", posts::create);
         route.post("/posts", posts::store);
+        route.get("/posts/{post}/edit", posts::edit);
+        route.put("/posts/{post}", posts::update);
         route.delete("/posts/{post}", posts::destroy);
         route.post("/logout", sessions::destroy);
     });

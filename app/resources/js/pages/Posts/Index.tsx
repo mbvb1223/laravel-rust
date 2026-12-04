@@ -45,14 +45,19 @@ export default function Index({ posts }: Props) {
                     <p className="text-sm text-[#706f6c]">by {post.user.name}</p>
                     <p className="text-[#706f6c]">{post.body}</p>
                     {user?.id === post.user_id && (
-                        <Link
-                            href={`/posts/${post.id}`}
-                            method="delete"
-                            as="button"
-                            className="text-sm text-red-600 underline"
-                        >
-                            Delete
-                        </Link>
+                        <div className="flex gap-4 text-sm">
+                            <Link href={`/posts/${post.id}/edit`} className="underline">
+                                Edit
+                            </Link>
+                            <Link
+                                href={`/posts/${post.id}`}
+                                method="delete"
+                                as="button"
+                                className="text-red-600 underline"
+                            >
+                                Delete
+                            </Link>
+                        </div>
                     )}
                 </article>
             ))}
