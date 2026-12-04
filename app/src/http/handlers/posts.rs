@@ -2,6 +2,7 @@ use laravel::auth::Authenticated;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
 use laravel::prelude::*;
+use serde::Serialize;
 
 use crate::models::{Post, PostPolicy, User};
 
@@ -23,11 +24,28 @@ pub struct EditPost {
     pub body: String,
 }
 
-#[laravel::auth::page(home)]
-pub async fn index() -> laravel::Result<Page> {
-    let posts = Post::query().with(Post::user).get().await?;
+#[laravel::query]
+#[derive(Serialize)]
+pub struct PostFilters {
+    #[validate(max_length(100))]
+    search: Option<String>,
+}
 
-    Ok(inertia::render("Posts/Index", props! { posts }))
+#[laravel::auth::page(home)]
+pub async fn index(Query(filters): Query<PostFilters>) -> laravel::Result<Page> {
+    let posts = Post::query()
+        .filter(
+            filters
+                .search
+                .as_ref()
+                .map(|term| Post::title.contains(term) | Post::body.contains(term)),
+        )
+        .latest(Post::created_at)
+        .with(Post::user)
+        .get()
+        .await?;
+
+    Ok(inertia::render("Posts/Index", props! { posts, filters }))
 }
 
 pub async fn show(mut post: Post) -> laravel::Result<Page> {

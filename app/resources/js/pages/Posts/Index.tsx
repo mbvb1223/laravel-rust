@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 
 interface Post {
     id: number;
@@ -10,6 +10,7 @@ interface Post {
 
 interface Props {
     posts: Post[];
+    filters: { search: string | null };
 }
 
 interface SharedProps {
@@ -17,7 +18,7 @@ interface SharedProps {
     [key: string]: unknown;
 }
 
-export default function Index({ posts }: Props) {
+export default function Index({ posts, filters }: Props) {
     const { user } = usePage<SharedProps>().props.auth;
 
     return (
@@ -39,6 +40,19 @@ export default function Index({ posts }: Props) {
                     </Link>
                 )}
             </div>
+            <Form action="/posts" method="get" className="flex gap-2">
+                <input
+                    type="search"
+                    name="search"
+                    defaultValue={filters.search ?? ''}
+                    placeholder="Search posts"
+                    className="w-full rounded border p-2"
+                />
+                <button type="submit" className="rounded border px-4">
+                    Search
+                </button>
+            </Form>
+            {posts.length === 0 && <p className="text-[#706f6c]">No posts found.</p>}
             {posts.map((post) => (
                 <article key={post.id}>
                     <h2 className="text-lg font-medium">
