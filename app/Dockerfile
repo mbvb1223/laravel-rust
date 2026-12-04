@@ -9,8 +9,15 @@ RUN npm run build
 # Stage 2: compile the Rust binary (no equivalent in PHP)
 FROM rust:1-trixie AS build
 WORKDIR /app
-COPY . .
-RUN cargo build --release --locked
+COPY Cargo.toml Cargo.lock build.rs ./
+COPY .cargo .cargo
+# Compile only the dependencies against stub sources, so this layer stays cached until Cargo.lock changes.
+RUN mkdir src && echo 'fn main() {}' > src/main.rs && touch src/lib.rs \
+    && cargo build --release --locked
+COPY src src
+COPY database database
+# COPY keeps the files' original mtimes, which can be older than the stub build; touch so Cargo rebuilds the app.
+RUN touch src/main.rs src/lib.rs && cargo build --release --locked
 
 # Stage 3: runtime — no Rust, no Node, no PHP-FPM, no Nginx
 FROM debian:trixie-slim
