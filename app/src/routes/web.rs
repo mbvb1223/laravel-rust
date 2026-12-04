@@ -7,6 +7,7 @@ pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.get("/hello/{name}", hello::show);
     route.get("/posts", posts::index);
+    route.get("/posts/{post}", posts::show);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", sessions::create);

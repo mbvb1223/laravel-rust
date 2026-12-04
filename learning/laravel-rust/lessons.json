@@ -42,7 +42,7 @@
       "title": { "vi": "CRUD đầy đủ", "en": "Full CRUD" },
       "lessons": [
         { "id": "17-sua-bai", "done": true, "title": { "vi": "Sửa bài (update!, PUT)", "en": "Editing posts (update!, PUT)" } },
-        { "id": "18-trang-chi-tiet", "title": { "vi": "Trang chi tiết, sinh URL bằng route!", "en": "Detail page, URLs with route!" } },
+        { "id": "18-trang-chi-tiet", "done": true, "title": { "vi": "Trang chi tiết, sinh URL bằng route!", "en": "Detail page, URLs with route!" } },
         { "id": "19-query-builder", "title": { "vi": "Query builder: tìm kiếm, sắp xếp", "en": "Query builder: search and ordering" } },
         { "id": "20-phan-trang", "title": { "vi": "Phân trang", "en": "Pagination" } }
       ]

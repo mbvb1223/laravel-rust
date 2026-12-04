@@ -41,7 +41,11 @@ export default function Index({ posts }: Props) {
             </div>
             {posts.map((post) => (
                 <article key={post.id}>
-                    <h2 className="text-lg font-medium">{post.title}</h2>
+                    <h2 className="text-lg font-medium">
+                        <Link href={`/posts/${post.id}`} className="hover:underline">
+                            {post.title}
+                        </Link>
+                    </h2>
                     <p className="text-sm text-[#706f6c]">by {post.user.name}</p>
                     <p className="text-[#706f6c]">{post.body}</p>
                     {user?.id === post.user_id && (

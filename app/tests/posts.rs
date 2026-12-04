@@ -43,11 +43,14 @@ async fn guests_are_sent_to_login_instead_of_creating_posts(app: Application) ->
 async fn users_can_create_a_post(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 
-    app.post("/posts")
+    let response = app
+        .post("/posts")
         .acting_as(&user)
         .form([("title", "Hello Rust"), ("body", "First post.")])
-        .await
-        .assert_redirect_to(route!(posts::index)?);
+        .await;
+
+    let post = Post::query().first_or_fail().await?;
+    response.assert_redirect_to(route!(posts::show, &post)?);
 
     app.assert_database_has("posts", json!({ "title": "Hello Rust", "body": "First post." }))
         .await;
