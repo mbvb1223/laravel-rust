@@ -41,9 +41,11 @@ pub async fn index(Query(filters): Query<PostFilters>) -> laravel::Result<Page> 
                 .map(|term| Post::title.contains(term) | Post::body.contains(term)),
         )
         .latest(Post::created_at)
+        .order_by(Post::id.desc())
         .with(Post::user)
-        .get()
-        .await?;
+        .paginate(10)
+        .await?
+        .appends(&filters);
 
     Ok(inertia::render("Posts/Index", props! { posts, filters }))
 }

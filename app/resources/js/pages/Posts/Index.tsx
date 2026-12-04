@@ -8,8 +8,20 @@ interface Post {
     user: { name: string };
 }
 
+interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+interface Paginator<T> {
+    data: T[];
+    links: PaginationLink[];
+    total: number;
+}
+
 interface Props {
-    posts: Post[];
+    posts: Paginator<Post>;
     filters: { search: string | null };
 }
 
@@ -52,8 +64,9 @@ export default function Index({ posts, filters }: Props) {
                     Search
                 </button>
             </Form>
-            {posts.length === 0 && <p className="text-[#706f6c]">No posts found.</p>}
-            {posts.map((post) => (
+            <p className="text-sm text-[#706f6c]">{posts.total} posts</p>
+            {posts.data.length === 0 && <p className="text-[#706f6c]">No posts found.</p>}
+            {posts.data.map((post) => (
                 <article key={post.id}>
                     <h2 className="text-lg font-medium">
                         <Link href={`/posts/${post.id}`} className="hover:underline">
@@ -79,6 +92,21 @@ export default function Index({ posts, filters }: Props) {
                     )}
                 </article>
             ))}
+            <nav className="flex flex-wrap gap-2 text-sm">
+                {posts.links.map((link, index) =>
+                    link.url ? (
+                        <Link
+                            key={index}
+                            href={link.url}
+                            preserveScroll
+                            className={link.active ? 'font-bold' : 'underline'}
+                            dangerouslySetInnerHTML={{ __html: link.label }}
+                        />
+                    ) : (
+                        <span key={index} className="text-[#706f6c]" dangerouslySetInnerHTML={{ __html: link.label }} />
+                    ),
+                )}
+            </nav>
         </main>
     );
 }

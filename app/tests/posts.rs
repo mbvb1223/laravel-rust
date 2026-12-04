@@ -18,7 +18,7 @@ async fn the_posts_page_lists_posts(app: Application) -> laravel::Result<()> {
         .await
         .assert_inertia()
         .component("Posts/Index")
-        .equals("posts.0.title", "Hello Rust");
+        .equals("posts.data.0.title", "Hello Rust");
 
     Ok(())
 }
